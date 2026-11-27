@@ -1,0 +1,45 @@
+<div class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+    <div class="cozy-card rounded-[18px] p-6">
+        <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold cozy-text-muted">Nilai Proyek Aktif</span>
+            <span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-terracotta-soft text-terracotta">
+                <i data-lucide="gantt-chart" class="h-4 w-4"></i>
+            </span>
+        </div>
+        <p class="tabular-nums mt-4 font-serif text-xl font-bold tracking-tight cozy-text-main sm:text-2xl">{{ kpis.total_active_project_value|currency_idr }}</p>
+        <p class="mt-2 text-xs cozy-text-muted"><span class="font-semibold text-terracotta">{{ kpis.active_projects_count }} proyek</span> berjalan & rencana</p>
+    </div>
+
+    <div class="cozy-card rounded-[18px] p-6">
+        <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold cozy-text-muted">Invoice Lunas</span>
+            <span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-sage-soft text-sage">
+                <i data-lucide="check-circle-2" class="h-4 w-4"></i>
+            </span>
+        </div>
+        <p class="tabular-nums mt-4 font-serif text-xl font-bold tracking-tight cozy-text-main sm:text-2xl">{{ kpis.total_paid|currency_idr }}</p>
+        <p class="mt-2 text-xs cozy-text-muted"><span class="font-semibold text-sage">Dana diterima</span> (incl. PPN 11%)</p>
+    </div>
+
+    <div class="cozy-card rounded-[18px] p-6">
+        <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold cozy-text-muted">Tagihan Menunggu / JT</span>
+            <span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-rosewarm-soft text-rosewarm">
+                <i data-lucide="clock" class="h-4 w-4"></i>
+            </span>
+        </div>
+        <p class="tabular-nums mt-4 font-serif text-xl font-bold tracking-tight cozy-text-main sm:text-2xl">{{ kpis.total_unpaid|currency_idr }}</p>
+        <p class="mt-2 text-xs cozy-text-muted"><span class="font-semibold {% if kpis.overdue_count > 0 %}text-rosewarm{% else %}cozy-text-main{% endif %}">{{ kpis.overdue_count }} jatuh tempo</span> perlu ditindak</p>
+    </div>
+
+    <div class="cozy-card rounded-[18px] p-6">
+        <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold cozy-text-muted">Total PO Berjalan</span>
+            <span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-amberwarm-soft text-amberwarm">
+                <i data-lucide="shopping-bag" class="h-4 w-4"></i>
+            </span>
+        </div>
+        <p class="tabular-nums mt-4 font-serif text-xl font-bold tracking-tight cozy-text-main sm:text-2xl">{{ kpis.total_active_po|currency_idr }}</p>
+        <p class="mt-2 text-xs cozy-text-muted"><span class="font-semibold text-amberwarm">{{ kpis.active_po_count }} dokumen</span> pengadaan aktif</p>
+    </div>
+</div>

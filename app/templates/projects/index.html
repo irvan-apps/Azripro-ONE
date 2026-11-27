@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}Jadwal Proyek (Gantt Chart){% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+            <h1 class="font-serif text-2xl font-semibold tracking-tight cozy-text-main sm:text-3xl">Jadwal Proyek — Gantt Chart</h1>
+            <p class="mt-1 text-sm cozy-text-muted">Klik baris atau batang proyek untuk mengedit jadwal, progres, status, atau menghapus proyek.</p>
+        </div>
+        <button hx-get="{{ url_for('projects.modal_new') }}" hx-target="#modal-panel" onclick="openModal()" class="inline-flex items-center justify-center gap-2 rounded-2xl bg-terracotta px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-terracotta-hover">
+            <i data-lucide="plus" class="h-4 w-4"></i>
+            Proyek Baru
+        </button>
+    </div>
+
+    <!-- Toolbar: Search, Status Filter, Zoom Toggle, Legend -->
+    <div class="cozy-card flex flex-col gap-4 rounded-[18px] p-4 sm:p-5">
+        <div class="flex flex-col justify-between gap-3 xl:flex-row xl:items-center">
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+                <!-- Search Input with HTMX -->
+                <div class="relative w-full sm:w-64">
+                    <i data-lucide="search" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 cozy-text-subtle"></i>
+                    <input
+                        type="text"
+                        name="q"
+                        value="{{ search_q }}"
+                        placeholder="Cari proyek atau klien..."
+                        hx-get="{{ url_for('projects.index') }}"
+                        hx-target="#gantt-table-container"
+                        hx-trigger="keyup changed delay:300ms"
+                        hx-include="[name='status_btn']:checked, #zoom-val"
+                        class="cozy-input w-full rounded-xl py-2 pl-10 pr-3 text-xs"
+                    >
+                </div>
+
+                <!-- Status Filter Pills -->
+                <div class="flex flex-wrap items-center gap-1 rounded-2xl p-1 cozy-soft">
+                    {% for st in ['Semua', 'Berjalan', 'Perencanaan', 'Selesai', 'Tertunda'] %}
+                        <a href="{{ url_for('projects.index', status=st, zoom=zoom_mode, q=search_q) }}"
+                           hx-get="{{ url_for('projects.index', status=st, zoom=zoom_mode, q=search_q, partial='table') }}"
+                           hx-target="#gantt-table-container"
+                           class="rounded-xl px-3 py-1.5 text-xs font-semibold transition {% if status_filter == st %}bg-terracotta text-white shadow-xs{% else %}cozy-text-muted hover:opacity-80{% endif %}">
+                            {{ st }}
+                        </a>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Zoom Toggle: Mingguan / Bulanan -->
+            <input type="hidden" id="zoom-val" name="zoom" value="{{ zoom_mode }}">
+            <div class="inline-flex self-start items-center gap-1 rounded-2xl p-1 cozy-soft xl:self-auto">
+                <a href="{{ url_for('projects.index', status=status_filter, zoom='weekly', q=search_q) }}"
+                   hx-get="{{ url_for('projects.index', status=status_filter, zoom='weekly', q=search_q, partial='table') }}"
+                   hx-target="#gantt-table-container"
+                   class="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition {% if zoom_mode == 'weekly' %}bg-terracotta text-white shadow-xs{% else %}cozy-text-muted hover:opacity-80{% endif %}">
+                    <i data-lucide="calendar-days" class="h-3.5 w-3.5"></i>
+                    Mingguan
+                </a>
+                <a href="{{ url_for('projects.index', status=status_filter, zoom='monthly', q=search_q) }}"
+                   hx-get="{{ url_for('projects.index', status=status_filter, zoom='monthly', q=search_q, partial='table') }}"
+                   hx-target="#gantt-table-container"
+                   class="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition {% if zoom_mode != 'weekly' %}bg-terracotta text-white shadow-xs{% else %}cozy-text-muted hover:opacity-80{% endif %}">
+                    <i data-lucide="calendar-range" class="h-3.5 w-3.5"></i>
+                    Bulanan
+                </a>
+            </div>
+        </div>
+
+        <!-- Legend & Counter -->
+        <div class="flex flex-wrap items-center justify-between gap-3 border-t cozy-border pt-3 text-xs">
+            <div class="flex flex-wrap items-center gap-x-5 gap-y-2 cozy-text-muted">
+                <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-sage"></span>Selesai</span>
+                <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-terracotta"></span>Berjalan</span>
+                <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-amberwarm"></span>Perencanaan</span>
+                <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-rosewarm"></span>Tertunda</span>
+                <span class="inline-flex items-center gap-1.5">
+                    <span class="h-3 w-0 border-l-2 border-dashed border-terracotta"></span>
+                    Hari Ini (27 Nov 2026)
+                </span>
+            </div>
+            <span class="cozy-text-subtle">Menampilkan <strong class="cozy-text-main">{{ projects|length }}</strong> dari {{ total_count }} proyek</span>
+        </div>
+    </div>
+
+    <!-- Table Container (HTMX swapped) -->
+    <div id="gantt-table-container">
+        {% include "projects/partials/gantt_table.html" %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function showProjectTooltip(e, code, name, client, status, start, end, duration, value, progress, color) {
+        showFloatingTooltip(e, `
+            <div class="flex items-start justify-between gap-2">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-[#D7C9BC]">${code}</span>
+                <span class="rounded-full px-2 py-0.5 text-[10px] font-bold text-white" style="background-color: ${color}">${status}</span>
+            </div>
+            <p class="mt-1.5 font-serif text-sm font-semibold leading-snug text-white">${name}</p>
+            <p class="mt-0.5 text-[11px] text-[#C8BAB0]">${client}</p>
+            <div class="mt-3 space-y-1.5 border-t border-white/10 pt-2.5 text-[11px]">
+                <div class="flex justify-between">
+                    <span class="text-[#B8AAA0]">Rentang Jadwal:</span>
+                    <span class="font-semibold text-white">${start} – ${end}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-[#B8AAA0]">Durasi:</span>
+                    <span class="tabular-nums font-semibold text-white">${duration} hari kalender</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-[#B8AAA0]">Nilai Kontrak:</span>
+                    <span class="tabular-nums font-semibold text-[#F1B6A1]">${value}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-[#B8AAA0]">Progres:</span>
+                    <span class="tabular-nums font-bold text-white">${progress}%</span>
+                </div>
+            </div>
+            <p class="mt-2.5 text-[10px] italic text-[#A99B91]">Klik baris atau batang untuk mengedit proyek</p>
+        `);
+    }
+</script>
+{% endblock %}

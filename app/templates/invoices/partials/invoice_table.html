@@ -1,0 +1,29 @@
+<div class="cozy-card overflow-hidden rounded-[18px]">
+    <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+            <thead class="border-b cozy-border cozy-soft text-[11px] font-semibold uppercase tracking-wider cozy-text-muted">
+                <tr>
+                    <th class="px-6 py-4">No. Invoice</th>
+                    <th class="px-4 py-4">Klien & Proyek</th>
+                    <th class="px-4 py-4">Jatuh Tempo</th>
+                    <th class="px-4 py-4">Total (Rp)</th>
+                    <th class="px-4 py-4">Status</th>
+                    <th class="px-6 py-4 text-right">Aksi</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y cozy-border">
+                {% if invoices %}
+                    {% for inv in invoices %}
+                        {% include "invoices/partials/invoice_row.html" %}
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="6" class="px-6 py-12 text-center text-sm cozy-text-muted">
+                            Tidak ada invoice yang sesuai kriteria.
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>

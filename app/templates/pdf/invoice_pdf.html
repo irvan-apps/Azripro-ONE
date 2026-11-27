@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Invoice — {{ doc.inv_number }}</title>
+    <style>
+        @page { size: A4 portrait; margin: 15mm; }
+        body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 11pt; color: #2C221E; margin: 0; line-height: 1.4; }
+        .header { border-bottom: 2px solid #2C221E; padding-bottom: 15px; margin-bottom: 20px; }
+        .company-name { font-size: 18pt; font-weight: bold; color: #2C221E; }
+        .doc-title { font-size: 20pt; font-weight: bold; color: #C86446; text-align: right; }
+        .table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        .table th { background-color: #2C221E; color: #FFF; padding: 8px 10px; font-size: 9pt; text-align: left; }
+        .table td { border-bottom: 1px solid #E6DDD0; padding: 8px 10px; font-size: 9.5pt; }
+        .total-box { margin-top: 20px; width: 45%; margin-left: auto; border: 1px solid #E6DDD0; background-color: #F7F3EC; padding: 12px; }
+        .bank-info { margin-top: 20px; width: 50%; float: left; border: 1px solid #E6DDD0; background-color: #F7F3EC; padding: 12px; font-size: 9pt; }
+        .signature { margin-top: 40px; float: right; width: 200px; text-align: center; }
+        .clearfix::after { content: ""; clear: both; display: table; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <table style="width: 100%;">
+            <tr>
+                <td style="vertical-align: top;">
+                    <div class="company-name">{{ company.brand }}</div>
+                    <div style="font-size: 9pt; color: #7A6B63;">{{ company.legal_name }}</div>
+                    <div style="font-size: 8.5pt; color: #7A6B63; margin-top: 5px;">
+                        {{ company.address }}<br>
+                        Telp: {{ company.phone }} | Email: {{ company.email }}<br>
+                        NPWP: {{ company.npwp }}
+                    </div>
+                </td>
+                <td style="vertical-align: top; text-align: right;">
+                    <div class="doc-title">INVOICE</div>
+                    <div style="font-size: 12pt; font-weight: bold; color: #2C221E;">{{ doc.inv_number }}</div>
+                    <div style="font-size: 9pt; color: #7A6B63; margin-top: 4px;">Status: <strong>{{ doc.status }}</strong></div>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <table style="width: 100%; margin-bottom: 15px;">
+        <tr>
+            <td style="width: 55%; vertical-align: top; background-color: #F7F3EC; padding: 10px; border-radius: 6px;">
+                <strong style="font-size: 9pt; color: #7A6B63; text-transform: uppercase;">Ditagihkan Kepada (Klien):</strong><br>
+                <strong style="font-size: 11pt; color: #2C221E;">{{ doc.client }}</strong><br>
+                <span style="font-size: 9pt; color: #7A6B63;">{{ doc.client_address or 'Indonesia' }}</span>
+            </td>
+            <td style="width: 45%; vertical-align: top; text-align: right; font-size: 9.5pt;">
+                <strong>Tanggal Terbit:</strong> {{ doc.issue_date|date_id }}<br>
+                <strong>Jatuh Tempo:</strong> {{ doc.due_date|date_id }}<br>
+                <strong>Proyek:</strong> {{ doc.project.code if doc.project else '-' }}<br>
+                <span style="font-size: 8.5pt; color: #7A6B63;">{{ doc.project.name if doc.project else '' }}</span>
+            </td>
+        </tr>
+    </table>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th style="width: 30px;">No</th>
+                <th>Deskripsi Tagihan</th>
+                <th style="text-align: center; width: 50px;">Qty</th>
+                <th style="text-align: right; width: 120px;">Harga Satuan</th>
+                <th style="text-align: right; width: 130px;">Jumlah</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in doc.items %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td><strong>{{ item.name }}</strong></td>
+                    <td style="text-align: center;">{{ item.qty }}</td>
+                    <td style="text-align: right;">{{ item.price|currency_idr }}</td>
+                    <td style="text-align: right; font-weight: bold;">{{ item.subtotal|currency_idr }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="clearfix">
+        <div class="bank-info">
+            <strong style="font-size: 9.5pt; color: #2C221E;">Informasi Transfer Bank:</strong><br>
+            <span style="margin-top: 4px; display: inline-block;">
+                {{ company.bank_mandiri }}<br>
+                {{ company.bank_bca }}<br>
+                Atas Nama: <strong>{{ company.bank_holder }}</strong>
+            </span>
+            {% if doc.notes %}
+                <div style="margin-top: 8px; font-size: 8pt; color: #7A6B63;">
+                    <strong>Catatan:</strong> {{ doc.notes }}
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="total-box">
+            <table style="width: 100%; font-size: 9.5pt;">
+                <tr>
+                    <td>Subtotal:</td>
+                    <td style="text-align: right; font-weight: bold;">{{ doc.subtotal|currency_idr }}</td>
+                </tr>
+                <tr>
+                    <td>PPN (11%):</td>
+                    <td style="text-align: right; font-weight: bold;">{% if doc.include_ppn %}{{ doc.ppn|currency_idr }}{% else %}Rp 0{% endif %}</td>
+                </tr>
+                <tr style="border-top: 1px solid #D6C9B8; font-size: 11pt; color: #C86446;">
+                    <td><strong>GRAND TOTAL:</strong></td>
+                    <td style="text-align: right; font-weight: bold;">{{ doc.grand_total|currency_idr }}</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <div class="signature">
+        <p style="font-size: 9pt; color: #7A6B63; margin-bottom: 50px;">Hormat kami,<br><strong>{{ company.brand }}</strong></p>
+        <p style="font-weight: bold; border-top: 1px dashed #CBBFB1; padding-top: 5px;">Azri Pratama<br><span style="font-size: 8pt; font-weight: normal; color: #7A6B63;">Finance Director</span></p>
+    </div>
+</body>
+</html>

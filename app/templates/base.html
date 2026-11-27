@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="oatmeal">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{% block title %}Dashboard{% endblock %} — Azripro ONE</title>
+
+    <!-- Google Fonts: Fraunces & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Alpine.js -->
+    <script defer src="https://unpkg.com/alpinejs@3.13.3/dist/cdn.min.js"></script>
+    <!-- HTMX -->
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Fraunces"', 'Georgia', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                    colors: {
+                        terracotta: {
+                            DEFAULT: '#C86446',
+                            hover: '#B25438',
+                            soft: 'rgba(200, 100, 70, 0.13)',
+                        },
+                        sage: {
+                            DEFAULT: '#5B7C67',
+                            soft: 'rgba(91, 124, 103, 0.14)',
+                        },
+                        amberwarm: {
+                            DEFAULT: '#C98A3A',
+                            soft: 'rgba(201, 138, 58, 0.15)',
+                        },
+                        rosewarm: {
+                            DEFAULT: '#C45B5B',
+                            soft: 'rgba(196, 91, 91, 0.14)',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* SISTEM TEMA COZY & WARM STUDIO */
+        :root,
+        [data-theme="oatmeal"] {
+            --bg-page: #F7F3EC;
+            --bg-page-alt: #FBF8F3;
+            --bg-card: #FFFDF9;
+            --bg-soft: #EFE8DC;
+            --bg-hover: #F5EFE4;
+            --bg-grid-alt: rgba(239, 232, 220, 0.42);
+            --border-warm: #E6DDD0;
+            --border-strong: #D6C9B8;
+            --text-main: #2C221E;
+            --text-muted: #7A6B63;
+            --text-subtle: #9E8F86;
+            --shadow-cozy: 0 10px 28px -12px rgba(44, 34, 30, 0.08);
+            --shadow-sticky: 6px 0 16px -8px rgba(44, 34, 30, 0.12);
+            --shadow-modal: 0 24px 60px -15px rgba(44, 34, 30, 0.24);
+            --bar-outflow: #DDD2C3;
+            --input-bg: #FFFDF9;
+        }
+
+        [data-theme="espresso"] {
+            --bg-page: #1C1715;
+            --bg-page-alt: #211B18;
+            --bg-card: #26201D;
+            --bg-soft: #312925;
+            --bg-hover: #362D28;
+            --bg-grid-alt: rgba(49, 41, 37, 0.45);
+            --border-warm: #3A302B;
+            --border-strong: #4F423B;
+            --text-main: #F4EDE4;
+            --text-muted: #A89A90;
+            --text-subtle: #85776E;
+            --shadow-cozy: 0 12px 32px -12px rgba(0, 0, 0, 0.44);
+            --shadow-sticky: 6px 0 18px -6px rgba(0, 0, 0, 0.48);
+            --shadow-modal: 0 28px 64px -15px rgba(0, 0, 0, 0.72);
+            --bar-outflow: #4D4039;
+            --input-bg: #201A18;
+        }
+
+        body {
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        .cozy-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-warm);
+            box-shadow: var(--shadow-cozy);
+            transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .cozy-soft {
+            background-color: var(--bg-soft);
+            border-color: var(--border-warm);
+        }
+
+        .cozy-border { border-color: var(--border-warm); }
+        .cozy-text-main { color: var(--text-main); }
+        .cozy-text-muted { color: var(--text-muted); }
+        .cozy-text-subtle { color: var(--text-subtle); }
+
+        .cozy-input {
+            background-color: var(--input-bg);
+            border: 1px solid var(--border-warm);
+            color: var(--text-main);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+        }
+
+        .cozy-input::placeholder { color: var(--text-subtle); }
+        .cozy-input:focus {
+            outline: none;
+            border-color: #C86446;
+            box-shadow: 0 0 0 3px rgba(200, 100, 70, 0.18);
+        }
+
+        .cozy-row:hover { background-color: var(--bg-hover); }
+        .tabular-nums { font-variant-numeric: tabular-nums; }
+
+        /* Kolom Kiri Sticky Gantt Chart */
+        .gantt-sticky-col {
+            position: sticky;
+            left: 0;
+            z-index: 20;
+            background-color: var(--bg-card);
+            box-shadow: var(--shadow-sticky);
+        }
+
+        .gantt-row:hover .gantt-sticky-col {
+            background-color: var(--bg-hover);
+        }
+
+        .gantt-bar-wrap {
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+        .gantt-bar-wrap:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px -4px rgba(44, 34, 30, 0.24);
+        }
+
+        /* Cozy Range Slider */
+        input[type="range"].cozy-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 7px;
+            border-radius: 9999px;
+            background: var(--bg-soft);
+            outline: none;
+        }
+
+        input[type="range"].cozy-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 9999px;
+            background: #C86446;
+            border: 3px solid var(--bg-card);
+            box-shadow: 0 2px 6px rgba(44, 34, 30, 0.25);
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+        input[type="range"].cozy-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.12);
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-strong);
+            border-radius: 9999px;
+        }
+
+        @media print {
+            .no-print { display: none !important; }
+            #print-area { display: block !important; width: 100% !important; }
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-[#C86446]/20 selection:text-[#C86446]">
+
+    <!-- Print Area for standalone prints -->
+    <div id="print-area" class="hidden"></div>
+
+    <!-- Global Floating Tooltip -->
+    <div id="floating-tooltip" class="no-print pointer-events-none fixed z-[75] hidden w-72 rounded-2xl bg-[#2C221E] p-4 text-xs text-[#F7F3EC] shadow-2xl ring-1 ring-white/10"></div>
+
+    <div id="app-shell" class="no-print flex min-h-screen w-full overflow-x-hidden">
+
+        <!-- Mobile Drawer Backdrop -->
+        <div id="sidebar-backdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 z-40 hidden bg-[#1C1715]/55 backdrop-blur-[2px] transition-opacity lg:hidden"></div>
+
+        <!-- ==================== SIDEBAR ==================== -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 flex w-72 -translate-x-full flex-col border-r cozy-border transition-transform duration-300 ease-out lg:static lg:translate-x-0" style="background-color: var(--bg-card);">
+            <!-- Brand Monogram Azripro ONE -->
+            <div class="flex h-20 items-center justify-between px-6">
+                <a href="{{ url_for('dashboard.index') }}" class="flex items-center gap-3">
+                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-terracotta text-white shadow-sm">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M4 18L10.5 5H13.5L20 18H16.7L15.3 15H8.7L7.3 18H4Z" fill="currentColor"/>
+                            <path d="M9.9 12.3H14.1L12 7.8L9.9 12.3Z" fill="#2C221E" fill-opacity="0.28"/>
+                            <circle cx="19" cy="6" r="2" fill="#FBF8F3"/>
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <span class="block font-serif text-[17px] font-bold tracking-tight cozy-text-main">AZRIPRO <span class="text-terracotta">ONE</span></span>
+                        <span class="block text-[11px] font-medium cozy-text-muted">Proyek, PO & Keuangan</span>
+                    </div>
+                </a>
+                <button onclick="toggleMobileSidebar(false)" class="rounded-xl p-2 cozy-text-muted hover:opacity-80 lg:hidden" aria-label="Tutup Menu">
+                    <i data-lucide="x" class="h-5 w-5"></i>
+                </button>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="flex-1 space-y-1.5 px-4 py-4">
+                <p class="px-3 pb-2 text-[11px] font-semibold uppercase tracking-widest cozy-text-subtle">Navigasi Utama</p>
+
+                <a href="{{ url_for('dashboard.index') }}" class="flex w-full items-center justify-between rounded-2xl px-4 py-3 text-sm font-medium transition-all {% if request.endpoint == 'dashboard.index' %}bg-terracotta-soft text-terracotta font-semibold{% else %}cozy-text-muted hover:bg-[var(--bg-hover)]{% endif %}">
+                    <span class="flex items-center gap-3">
+                        <i data-lucide="layout-dashboard" class="h-4 w-4"></i>
+                        <span>Dashboard</span>
+                    </span>
+                </a>
+
+                <a href="{{ url_for('projects.index') }}" class="flex w-full items-center justify-between rounded-2xl px-4 py-3 text-sm font-medium transition-all {% if request.blueprint == 'projects' %}bg-terracotta-soft text-terracotta font-semibold{% else %}cozy-text-muted hover:bg-[var(--bg-hover)]{% endif %}">
+                    <span class="flex items-center gap-3">
+                        <i data-lucide="gantt-chart" class="h-4 w-4"></i>
+                        <span>Proyek (Gantt)</span>
+                    </span>
+                </a>
+
+                <a href="{{ url_for('po.index') }}" class="flex w-full items-center justify-between rounded-2xl px-4 py-3 text-sm font-medium transition-all {% if request.blueprint == 'po' %}bg-terracotta-soft text-terracotta font-semibold{% else %}cozy-text-muted hover:bg-[var(--bg-hover)]{% endif %}">
+                    <span class="flex items-center gap-3">
+                        <i data-lucide="shopping-bag" class="h-4 w-4"></i>
+                        <span>Purchase Order</span>
+                    </span>
+                </a>
+
+                <a href="{{ url_for('invoices.index') }}" class="flex w-full items-center justify-between rounded-2xl px-4 py-3 text-sm font-medium transition-all {% if request.blueprint == 'invoices' %}bg-terracotta-soft text-terracotta font-semibold{% else %}cozy-text-muted hover:bg-[var(--bg-hover)]{% endif %}">
+                    <span class="flex items-center gap-3">
+                        <i data-lucide="receipt" class="h-4 w-4"></i>
+                        <span>Invoice</span>
+                    </span>
+                </a>
+            </nav>
+
+            <!-- Dual Theme Switcher (Oatmeal & Espresso) & User Info -->
+            <div class="space-y-3 border-t cozy-border p-4">
+                <div class="rounded-2xl p-1.5 cozy-soft">
+                    <div class="grid grid-cols-2 gap-1">
+                        <button onclick="setTheme('oatmeal')" id="btn-theme-oatmeal" class="flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold transition-all">
+                            <i data-lucide="sun" class="h-3.5 w-3.5"></i>
+                            Oatmeal
+                        </button>
+                        <button onclick="setTheme('espresso')" id="btn-theme-espresso" class="flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold transition-all">
+                            <i data-lucide="moon" class="h-3.5 w-3.5"></i>
+                            Espresso
+                        </button>
+                    </div>
+                </div>
+
+                {% if current_user.is_authenticated %}
+                <div class="flex items-center justify-between rounded-2xl border cozy-border px-3.5 py-3">
+                    <div class="min-w-0">
+                        <p class="truncate text-xs font-bold cozy-text-main">{{ current_user.full_name }}</p>
+                        <p class="truncate text-[11px] cozy-text-muted">{{ current_user.role }} &bull; AZRIPRO</p>
+                    </div>
+                    <a href="{{ url_for('auth.logout') }}" title="Keluar" class="inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[11px] font-semibold cozy-text-muted transition hover:bg-rosewarm-soft hover:text-rosewarm">
+                        <i data-lucide="log-out" class="h-3.5 w-3.5"></i>
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </aside>
+
+        <!-- ==================== MAIN CONTENT AREA ==================== -->
+        <div class="flex min-w-0 flex-1 flex-col pb-20 lg:pb-0">
+
+            <!-- Topbar Header -->
+            <header class="sticky top-0 z-30 flex h-20 items-center justify-between gap-3 border-b cozy-border px-4 backdrop-blur-md sm:px-8" style="background-color: color-mix(in srgb, var(--bg-page) 88%, transparent);">
+                <div class="flex flex-1 items-center gap-3">
+                    <button onclick="toggleMobileSidebar(true)" class="rounded-2xl border cozy-border p-2.5 cozy-text-main lg:hidden" style="background-color: var(--bg-card);" aria-label="Buka Menu">
+                        <i data-lucide="menu" class="h-5 w-5"></i>
+                    </button>
+
+                    <!-- Mobile Brand -->
+                    <div class="flex items-center gap-2 lg:hidden">
+                        <span class="font-serif text-base font-bold tracking-tight cozy-text-main">AZRIPRO <span class="text-terracotta">ONE</span></span>
+                    </div>
+
+                    <!-- Global Search Bar -->
+                    <div class="relative hidden w-full max-w-md lg:block">
+                        <i data-lucide="search" class="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 cozy-text-subtle"></i>
+                        <input
+                            id="topbar-search"
+                            type="text"
+                            placeholder="Cari proyek, klien, PO, atau invoice..."
+                            class="cozy-input w-full rounded-2xl py-2.5 pl-11 pr-4 text-sm"
+                            onkeydown="if(event.key === 'Enter') handleSearch(this.value)"
+                        >
+                    </div>
+                </div>
+
+                <!-- Quick Action Buttons -->
+                <div class="flex items-center gap-2.5">
+                    <button onclick="toggleTheme()" class="flex h-10 w-10 items-center justify-center rounded-2xl border cozy-border cozy-text-main transition hover:border-terracotta lg:hidden" style="background-color: var(--bg-card);" aria-label="Ganti Tema">
+                        <i id="mobile-theme-icon" data-lucide="moon" class="h-4 w-4"></i>
+                    </button>
+
+                    <!-- Buat Baru Dropdown -->
+                    <div class="relative" x-data="{ open: false }">
+                        <button @click="open = !open" class="inline-flex items-center gap-2 rounded-2xl bg-terracotta px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-terracotta-hover active:scale-[0.98]">
+                            <i data-lucide="plus" class="h-4 w-4"></i>
+                            <span class="hidden sm:inline">Buat Baru</span>
+                            <i data-lucide="chevron-down" class="h-3.5 w-3.5 opacity-80"></i>
+                        </button>
+
+                        <div x-show="open" @click.away="open = false" x-transition class="cozy-card absolute right-0 mt-2.5 z-40 w-60 origin-top-right rounded-3xl p-2" style="display: none;">
+                            <button hx-get="{{ url_for('projects.modal_new') }}" hx-target="#modal-panel" @click="openModal(); open = false" class="cozy-row flex w-full items-center gap-3 rounded-2xl px-3.5 py-2.5 text-left transition">
+                                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-terracotta-soft text-terracotta">
+                                    <i data-lucide="gantt-chart" class="h-4 w-4"></i>
+                                </span>
+                                <div>
+                                    <p class="text-sm font-semibold cozy-text-main">Proyek Baru</p>
+                                    <p class="text-[11px] cozy-text-muted">Jadwal Gantt & kontrak</p>
+                                </div>
+                            </button>
+                            <button hx-get="{{ url_for('po.modal_new') }}" hx-target="#modal-panel" @click="openModal(); open = false" class="cozy-row flex w-full items-center gap-3 rounded-2xl px-3.5 py-2.5 text-left transition">
+                                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-amberwarm-soft text-amberwarm">
+                                    <i data-lucide="shopping-bag" class="h-4 w-4"></i>
+                                </span>
+                                <div>
+                                    <p class="text-sm font-semibold cozy-text-main">Purchase Order</p>
+                                    <p class="text-[11px] cozy-text-muted">Pengadaan vendor</p>
+                                </div>
+                            </button>
+                            <button hx-get="{{ url_for('invoices.modal_new') }}" hx-target="#modal-panel" @click="openModal(); open = false" class="cozy-row flex w-full items-center gap-3 rounded-2xl px-3.5 py-2.5 text-left transition">
+                                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-sage-soft text-sage">
+                                    <i data-lucide="receipt" class="h-4 w-4"></i>
+                                </span>
+                                <div>
+                                    <p class="text-sm font-semibold cozy-text-main">Invoice Baru</p>
+                                    <p class="text-[11px] cozy-text-muted">Terbitkan tagihan klien</p>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Flash Alerts -->
+            <div class="mx-auto w-full max-w-[1440px] px-4 pt-4 sm:px-8">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="mb-4 flex items-center justify-between rounded-2xl p-4 text-xs font-semibold {% if category == 'rose' %}bg-rosewarm-soft text-rosewarm border border-rosewarm/30{% elif category == 'terracotta' %}bg-terracotta-soft text-terracotta border border-terracotta/30{% else %}bg-sage-soft text-sage border border-sage/30{% endif %}">
+                                <div class="flex items-center gap-2">
+                                    <i data-lucide="info" class="h-4 w-4"></i>
+                                    <span>{{ message }}</span>
+                                </div>
+                                <button onclick="this.parentElement.remove()" class="p-1 hover:opacity-75"><i data-lucide="x" class="h-3.5 w-3.5"></i></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+            </div>
+
+            <!-- Page Body -->
+            <main class="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-8 sm:py-8">
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+
+        <!-- Mobile Bottom Navigation -->
+        <nav class="fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t cozy-border px-2 py-2 backdrop-blur-md lg:hidden" style="background-color: color-mix(in srgb, var(--bg-card) 94%, transparent);">
+            <a href="{{ url_for('dashboard.index') }}" class="flex flex-col items-center gap-1 rounded-2xl px-3 py-1.5 text-[11px] font-semibold {% if request.endpoint == 'dashboard.index' %}text-terracotta font-bold{% else %}cozy-text-muted{% endif %}">
+                <i data-lucide="layout-dashboard" class="h-4 w-4"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="{{ url_for('projects.index') }}" class="flex flex-col items-center gap-1 rounded-2xl px-3 py-1.5 text-[11px] font-semibold {% if request.blueprint == 'projects' %}text-terracotta font-bold{% else %}cozy-text-muted{% endif %}">
+                <i data-lucide="gantt-chart" class="h-4 w-4"></i>
+                <span>Proyek</span>
+            </a>
+            <a href="{{ url_for('po.index') }}" class="flex flex-col items-center gap-1 rounded-2xl px-3 py-1.5 text-[11px] font-semibold {% if request.blueprint == 'po' %}text-terracotta font-bold{% else %}cozy-text-muted{% endif %}">
+                <i data-lucide="shopping-bag" class="h-4 w-4"></i>
+                <span>PO</span>
+            </a>
+            <a href="{{ url_for('invoices.index') }}" class="flex flex-col items-center gap-1 rounded-2xl px-3 py-1.5 text-[11px] font-semibold {% if request.blueprint == 'invoices' %}text-terracotta font-bold{% else %}cozy-text-muted{% endif %}">
+                <i data-lucide="receipt" class="h-4 w-4"></i>
+                <span>Invoice</span>
+            </a>
+        </nav>
+    </div>
+
+    <!-- Dynamic Modal Root -->
+    <div id="modal-root" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-[#1C1715]/55 p-4 backdrop-blur-[3px]" onclick="if(event.target === this) closeModal()">
+        <div id="modal-panel" class="relative max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-[18px] border cozy-border" style="background-color: var(--bg-card); box-shadow: var(--shadow-modal);">
+            <!-- Loaded via HTMX -->
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="no-print fixed bottom-20 right-4 z-[60] flex flex-col gap-2.5 lg:bottom-6 lg:right-6"></div>
+
+    <script>
+        // Setup CSRF header for all HTMX requests
+        document.body.addEventListener('htmx:configRequest', (event) => {
+            const token = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+            if (token) {
+                event.detail.headers['X-CSRFToken'] = token;
+            }
+        });
+
+        // Re-initialize Lucide Icons after HTMX swaps
+        document.body.addEventListener('htmx:afterSwap', () => {
+            lucide.createIcons();
+        });
+
+        // Theme Management: Oatmeal & Espresso
+        const THEME_KEY = 'azripro_fin_theme';
+
+        function setTheme(theme) {
+            const safe = theme === 'espresso' ? 'espresso' : 'oatmeal';
+            document.documentElement.setAttribute('data-theme', safe);
+            try { localStorage.setItem(THEME_KEY, safe); } catch (e) {}
+            updateThemeButtons(safe);
+        }
+
+        function toggleTheme() {
+            const cur = document.documentElement.getAttribute('data-theme') || 'oatmeal';
+            setTheme(cur === 'oatmeal' ? 'espresso' : 'oatmeal');
+        }
+
+        function updateThemeButtons(theme) {
+            const btnOat = document.getElementById('btn-theme-oatmeal');
+            const btnEsp = document.getElementById('btn-theme-espresso');
+            const mobIcon = document.getElementById('mobile-theme-icon');
+
+            if (btnOat && btnEsp) {
+                if (theme === 'oatmeal') {
+                    btnOat.style.backgroundColor = 'var(--bg-card)';
+                    btnOat.style.color = 'var(--text-main)';
+                    btnEsp.style.backgroundColor = 'transparent';
+                    btnEsp.style.color = 'var(--text-muted)';
+                } else {
+                    btnEsp.style.backgroundColor = 'var(--bg-card)';
+                    btnEsp.style.color = 'var(--text-main)';
+                    btnOat.style.backgroundColor = 'transparent';
+                    btnOat.style.color = 'var(--text-muted)';
+                }
+            }
+            if (mobIcon) {
+                mobIcon.setAttribute('data-lucide', theme === 'oatmeal' ? 'moon' : 'sun');
+                lucide.createIcons();
+            }
+        }
+
+        function toggleMobileSidebar(show) {
+            document.getElementById('sidebar').classList.toggle('-translate-x-full', !show);
+            document.getElementById('sidebar-backdrop').classList.toggle('hidden', !show);
+        }
+
+        function openModal() {
+            const root = document.getElementById('modal-root');
+            root.classList.remove('hidden');
+            root.classList.add('flex');
+        }
+
+        function closeModal() {
+            const root = document.getElementById('modal-root');
+            root.classList.add('hidden');
+            root.classList.remove('flex');
+            document.getElementById('modal-panel').innerHTML = '';
+        }
+
+        function handleSearch(q) {
+            const trimmed = q.trim();
+            if (!trimmed) return;
+            // Redirect to appropriate section or project
+            window.location.href = "{{ url_for('projects.index') }}?q=" + encodeURIComponent(trimmed);
+        }
+
+        // Global Tooltip functions
+        function showFloatingTooltip(e, html) {
+            const tooltip = document.getElementById('floating-tooltip');
+            tooltip.innerHTML = html;
+            tooltip.classList.remove('hidden');
+            moveFloatingTooltip(e);
+        }
+
+        function moveFloatingTooltip(e) {
+            const tooltip = document.getElementById('floating-tooltip');
+            if (!tooltip || tooltip.classList.contains('hidden')) return;
+            const pad = 16;
+            let x = e.clientX + 16;
+            let y = e.clientY + 16;
+            const rect = tooltip.getBoundingClientRect();
+            if (x + rect.width + pad > window.innerWidth) x = e.clientX - rect.width - 16;
+            if (y + rect.height + pad > window.innerHeight) y = e.clientY - rect.height - 16;
+            tooltip.style.left = Math.max(pad, x) + 'px';
+            tooltip.style.top = Math.max(pad, y) + 'px';
+        }
+
+        function hideFloatingTooltip() {
+            const tooltip = document.getElementById('floating-tooltip');
+            if (tooltip) tooltip.classList.add('hidden');
+        }
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', () => {
+            const saved = localStorage.getItem(THEME_KEY) || 'oatmeal';
+            setTheme(saved);
+            lucide.createIcons();
+        });
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Purchase Order (PO){% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+            <h1 class="font-serif text-2xl font-semibold tracking-tight cozy-text-main sm:text-3xl">Purchase Order (PO)</h1>
+            <p class="mt-1 text-sm cozy-text-muted">Kelola pengadaan vendor dengan kalkulasi subtotal, opsi PPN 11%, dan cetak dokumen resmi.</p>
+        </div>
+        <button hx-get="{{ url_for('po.modal_new') }}" hx-target="#modal-panel" onclick="openModal()" class="inline-flex items-center justify-center gap-2 rounded-2xl bg-terracotta px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-terracotta-hover">
+            <i data-lucide="plus" class="h-4 w-4"></i>
+            Buat PO Baru
+        </button>
+    </div>
+
+    <!-- Filter & Search Toolbar -->
+    <div class="flex flex-col justify-between gap-3 md:flex-row md:items-center">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div class="relative w-full sm:w-64">
+                <i data-lucide="search" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 cozy-text-subtle"></i>
+                <input
+                    type="text"
+                    name="q"
+                    value="{{ search_q }}"
+                    placeholder="Cari nomor PO atau vendor..."
+                    hx-get="{{ url_for('po.index') }}"
+                    hx-target="#po-table-container"
+                    hx-trigger="keyup changed delay:300ms"
+                    class="cozy-input w-full rounded-xl py-2 pl-10 pr-3 text-xs"
+                >
+            </div>
+            <div class="flex flex-wrap items-center gap-1 rounded-2xl p-1 cozy-soft">
+                {% for st in ['Semua', 'Draft', 'Dikirim', 'Disetujui', 'Selesai', 'Dibatalkan'] %}
+                    <a href="{{ url_for('po.index', status=st, q=search_q) }}"
+                       hx-get="{{ url_for('po.index', status=st, q=search_q, partial='table') }}"
+                       hx-target="#po-table-container"
+                       class="rounded-xl px-3 py-1.5 text-xs font-semibold transition {% if status_filter == st %}bg-terracotta text-white shadow-xs{% else %}cozy-text-muted hover:opacity-80{% endif %}">
+                        {{ st }}
+                    </a>
+                {% endfor %}
+            </div>
+        </div>
+        <span class="text-xs cozy-text-muted">Menampilkan <strong class="cozy-text-main">{{ pos|length }}</strong> dokumen PO</span>
+    </div>
+
+    <!-- Table Container -->
+    <div id="po-table-container">
+        {% include "po/partials/po_table.html" %}
+    </div>
+</div>
+{% endblock %}

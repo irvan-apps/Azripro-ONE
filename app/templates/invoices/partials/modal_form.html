@@ -1,0 +1,159 @@
+<div class="flex items-center justify-between border-b cozy-border px-6 py-5">
+    <div>
+        <h3 class="font-serif text-xl font-semibold cozy-text-main">Buat Invoice Baru</h3>
+        <p class="text-xs cozy-text-muted">Pilih proyek untuk mengisi data klien secara otomatis</p>
+    </div>
+    <button onclick="closeModal()" class="rounded-xl p-2 cozy-text-muted hover:opacity-80"><i data-lucide="x" class="h-5 w-5"></i></button>
+</div>
+
+<!-- Project data lookup for Alpine.js client sync -->
+<script id="projects-json-data" type="application/json">
+    {
+        {% for p in projects %}
+            "{{ p.id }}": {
+                "client": {{ p.client|tojson }},
+                "client_address": {{ (p.client_address or '')|tojson }}
+            }{% if not loop.last %},{% endif %}
+        {% endfor %}
+    }
+</script>
+
+<form method="POST" action="{{ url_for('invoices.create') }}" class="space-y-5 p-6"
+      x-data="{
+          projectsMap: JSON.parse(document.getElementById('projects-json-data').textContent),
+          selectedProjectId: '{{ first_project.id if first_project else '' }}',
+          client: '{{ first_project.client if first_project else '' }}',
+          clientAddress: '{{ first_project.client_address if first_project else '' }}',
+          includePpn: true,
+          items: [{ name: '', qty: 1, price: 0 }],
+          onProjectChange() {
+              const p = this.projectsMap[this.selectedProjectId];
+              if (p) {
+                  this.client = p.client;
+                  this.clientAddress = p.client_address || '';
+              }
+          },
+          addItem() {
+              this.items.push({ name: '', qty: 1, price: 0 });
+          },
+          removeItem(index) {
+              if (this.items.length > 1) {
+                  this.items.splice(index, 1);
+              }
+          },
+          get subtotal() {
+              return this.items.reduce((sum, item) => sum + (Number(item.qty || 0) * Number(item.price || 0)), 0);
+          },
+          get ppn() {
+              return this.includePpn ? Math.round(this.subtotal * 0.11) : 0;
+          },
+          get grandTotal() {
+              return this.subtotal + this.ppn;
+          },
+          formatIDR(num) {
+              return 'Rp ' + Math.round(num || 0).toLocaleString('id-ID');
+          }
+      }">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div>
+            <label class="mb-1.5 block text-xs font-semibold cozy-text-main">Nomor Invoice</label>
+            <input required name="inv_number" value="{{ next_inv_number }}" class="cozy-input w-full rounded-2xl px-3.5 py-2.5 text-sm">
+        </div>
+        <div>
+            <label class="mb-1.5 block text-xs font-semibold cozy-text-main">Tanggal Terbit</label>
+            <input required type="date" name="issue_date" value="{{ today_iso }}" class="cozy-input w-full rounded-2xl px-3.5 py-2.5 text-sm">
+        </div>
+        <div>
+            <label class="mb-1.5 block text-xs font-semibold cozy-text-main">Jatuh Tempo</label>
+            <input required type="date" name="due_date" value="2026-12-15" class="cozy-input w-full rounded-2xl px-3.5 py-2.5 text-sm">
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div>
+            <label class="mb-1.5 block text-xs font-semibold cozy-text-main">Proyek Terkait</label>
+            <select required name="project_id" x-model="selectedProjectId" @change="onProjectChange()" class="cozy-input w-full rounded-2xl px-3.5 py-2.5 text-sm">
+                {% for p in projects %}
+                    <option value="{{ p.id }}">{{ p.code }} — {{ p.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label class="mb-1.5 block text-xs font-semibold cozy-text-main">Status Invoice</label>
+            <select name="status" class="cozy-input w-full rounded-2xl px-3.5 py-2.5 text-sm">
+                <option value="Menunggu" selected>Menunggu</option>
+                <option value="Lunas">Lunas</option>
+                <option value="Jatuh Tempo">Jatuh Tempo</option>
+                <option value="Draft">Draft</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div>
+            <label class="mb-1.5 block text-xs font-semibold cozy-text-main">Nama Klien</label>
+            <input required name="client" x-model="client" class="cozy-input w-full rounded-2xl px-3.5 py-2.5 text-sm">
+        </div>
+        <div>
+            <label class="mb-1.5 block text-xs font-semibold cozy-text-main">Alamat Klien</label>
+            <input name="client_address" x-model="clientAddress" class="cozy-input w-full rounded-2xl px-3.5 py-2.5 text-sm">
+        </div>
+    </div>
+
+    <!-- Dynamic Line Items Container -->
+    <div class="rounded-2xl border cozy-border p-4 cozy-soft">
+        <div class="mb-3 flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider cozy-text-muted">Rincian Penagihan</span>
+            <button type="button" @click="addItem()" class="cozy-input inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-semibold text-terracotta hover:border-terracotta">
+                <i data-lucide="plus" class="h-3.5 w-3.5"></i> Tambah Baris
+            </button>
+        </div>
+
+        <div class="space-y-2.5">
+            <template x-for="(item, index) in items" :key="index">
+                <div class="grid grid-cols-12 items-center gap-2 rounded-2xl border cozy-border p-2.5" style="background-color: var(--bg-card);">
+                    <div class="col-span-12 sm:col-span-5">
+                        <input required type="text" name="item_name[]" x-model="item.name" placeholder="Deskripsi termin / barang / jasa" class="cozy-input w-full rounded-xl px-3 py-2 text-xs">
+                    </div>
+                    <div class="col-span-4 sm:col-span-2">
+                        <input required type="number" min="1" name="item_qty[]" x-model.number="item.qty" placeholder="Qty" class="cozy-input tabular-nums w-full rounded-xl px-3 py-2 text-xs">
+                    </div>
+                    <div class="col-span-6 sm:col-span-3">
+                        <input required type="number" min="0" step="1000" name="item_price[]" x-model.number="item.price" placeholder="Harga Satuan" class="cozy-input tabular-nums w-full rounded-xl px-3 py-2 text-xs">
+                    </div>
+                    <div class="col-span-2 flex items-center justify-end gap-1.5 sm:col-span-2">
+                        <span class="tabular-nums hidden truncate text-xs font-bold cozy-text-main sm:inline" x-text="formatIDR(item.qty * item.price)"></span>
+                        <button type="button" @click="removeItem(index)" class="rounded-lg p-1.5 text-rosewarm hover:bg-rosewarm-soft" title="Hapus Baris">
+                            <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
+                        </button>
+                    </div>
+                </div>
+            </template>
+        </div>
+    </div>
+
+    <!-- PPN Toggle & Totals -->
+    <div class="flex flex-col justify-between gap-4 rounded-2xl border cozy-border p-4 sm:flex-row sm:items-center">
+        <label class="inline-flex cursor-pointer items-center gap-2.5">
+            <input type="checkbox" name="include_ppn" x-model="includePpn" class="h-4 w-4 accent-[#C86446]">
+            <span class="text-sm font-semibold cozy-text-main">Kenakan PPN 11%</span>
+        </label>
+        <div class="tabular-nums space-y-1 text-right text-sm">
+            <p class="cozy-text-muted">Subtotal: <span class="font-semibold cozy-text-main" x-text="formatIDR(subtotal)">Rp 0</span></p>
+            <p class="cozy-text-muted">PPN (11%): <span class="font-semibold cozy-text-main" x-text="formatIDR(ppn)">Rp 0</span></p>
+            <p class="text-base font-bold text-terracotta">Grand Total: <span x-text="formatIDR(grandTotal)">Rp 0</span></p>
+        </div>
+    </div>
+
+    <div>
+        <label class="mb-1.5 block text-xs font-semibold cozy-text-main">Catatan / Informasi Pembayaran</label>
+        <input name="notes" value="Mohon lakukan pembayaran transfer ke rekening resmi {{ company.brand }}." class="cozy-input w-full rounded-2xl px-3.5 py-2.5 text-sm">
+    </div>
+
+    <div class="flex justify-end gap-2.5 border-t cozy-border pt-5">
+        <button type="button" onclick="closeModal()" class="cozy-input rounded-2xl px-5 py-2.5 text-sm font-semibold">Batal</button>
+        <button type="submit" class="rounded-2xl bg-terracotta px-6 py-2.5 text-sm font-semibold text-white hover:bg-terracotta-hover">Terbitkan Invoice</button>
+    </div>
+</form>

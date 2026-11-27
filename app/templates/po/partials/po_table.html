@@ -1,0 +1,65 @@
+<div class="cozy-card overflow-hidden rounded-[18px]">
+    <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+            <thead class="border-b cozy-border cozy-soft text-[11px] font-semibold uppercase tracking-wider cozy-text-muted">
+                <tr>
+                    <th class="px-6 py-4">Nomor & Tanggal</th>
+                    <th class="px-4 py-4">Vendor</th>
+                    <th class="px-4 py-4">Proyek Terkait</th>
+                    <th class="px-4 py-4">Total (Rp)</th>
+                    <th class="px-4 py-4">Status</th>
+                    <th class="px-6 py-4 text-right">Aksi</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y cozy-border">
+                {% if pos %}
+                    {% for po in pos %}
+                        <tr class="cozy-row transition">
+                            <td class="whitespace-nowrap px-6 py-4">
+                                <p class="font-bold cozy-text-main">{{ po.po_number }}</p>
+                                <p class="mt-0.5 text-xs cozy-text-subtle">{{ po.date|date_id }}</p>
+                            </td>
+                            <td class="px-4 py-4">
+                                <p class="font-semibold cozy-text-main">{{ po.vendor }}</p>
+                                <p class="mt-0.5 text-xs cozy-text-subtle">{{ po.items|length }} baris item</p>
+                            </td>
+                            <td class="max-w-xs px-4 py-4">
+                                <p class="truncate text-xs font-medium cozy-text-main">{{ po.project.name if po.project else '-' }}</p>
+                                <p class="mt-0.5 text-[11px] cozy-text-subtle">{{ po.project.code if po.project else '' }}</p>
+                            </td>
+                            <td class="tabular-nums whitespace-nowrap px-4 py-4">
+                                <p class="font-bold cozy-text-main">{{ po.grand_total|currency_idr }}</p>
+                                <p class="mt-0.5 text-[11px] cozy-text-subtle">{% if po.include_ppn %}Incl. PPN 11%{% else %}Non-PPN{% endif %}</p>
+                            </td>
+                            <td class="whitespace-nowrap px-4 py-4">
+                                <!-- Inline status update via HTMX -->
+                                <select
+                                    hx-post="{{ url_for('po.update_status', po_id=po.id) }}"
+                                    hx-swap="outerHTML"
+                                    name="status"
+                                    class="cozy-input cursor-pointer rounded-xl px-2.5 py-1.5 text-xs font-semibold"
+                                >
+                                    {% for st in ['Draft', 'Dikirim', 'Disetujui', 'Selesai', 'Dibatalkan'] %}
+                                        <option value="{{ st }}" {% if po.status == st %}selected{% endif %}>{{ st }}</option>
+                                    {% endfor %}
+                                </select>
+                            </td>
+                            <td class="whitespace-nowrap px-6 py-4 text-right">
+                                <a href="{{ url_for('po.preview', po_id=po.id) }}" class="cozy-input inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold hover:border-terracotta">
+                                    <i data-lucide="printer" class="h-3.5 w-3.5 text-terracotta"></i>
+                                    Preview / Cetak
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="6" class="px-6 py-12 text-center text-sm cozy-text-muted">
+                            Tidak ada Purchase Order yang sesuai kriteria.
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>

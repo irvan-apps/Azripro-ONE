@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard Operasional{% endblock %}
+
+{% block content %}
+<div class="space-y-8" hx-trigger="invoicePaid from:body" hx-get="{{ url_for('dashboard.index') }}?partial=kpis" hx-target="#kpi-container">
+    <!-- Header & Sapaan Hangat -->
+    <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+        <div>
+            <p class="text-xs font-semibold uppercase tracking-widest text-terracotta">{{ today_date|date_id }}</p>
+            <h1 class="mt-1.5 font-serif text-2xl font-semibold tracking-tight cozy-text-main sm:text-3xl">{{ greeting }}, Tim Azripro ONE</h1>
+            <p class="mt-2 text-sm cozy-text-muted">Ringkasan operasional: <strong class="cozy-text-main">{{ kpis.active_projects_count }} proyek aktif</strong> di Gantt Chart dan <strong class="cozy-text-main">{{ attention_invoices|length }} tagihan</strong> belum lunas.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+            <a href="{{ url_for('projects.index') }}" class="cozy-card inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-semibold cozy-text-main hover:border-terracotta">
+                <i data-lucide="gantt-chart" class="h-3.5 w-3.5 text-terracotta"></i>
+                Buka Gantt Chart
+            </a>
+            <button hx-get="{{ url_for('invoices.modal_new') }}" hx-target="#modal-panel" onclick="openModal()" class="inline-flex items-center gap-2 rounded-2xl bg-terracotta px-4 py-2.5 text-xs font-semibold text-white hover:bg-terracotta-hover">
+                <i data-lucide="plus" class="h-3.5 w-3.5"></i>
+                Buat Invoice
+            </button>
+        </div>
+    </div>
+
+    <!-- 4 Kartu KPI Dinamis (Target update otomatis saat trigger invoicePaid) -->
+    <div id="kpi-container">
+        {% include "dashboard/partials/kpi_cards.html" %}
+    </div>
+
+    <!-- Grafik Arus Kas 6 Bulan & Daftar Tagihan Jatuh Tempo -->
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <!-- SVG Arus Kas Interaktif -->
+        <div class="cozy-card rounded-[18px] p-6 sm:p-7 lg:col-span-7">
+            <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                <div>
+                    <h2 class="font-serif text-lg font-semibold cozy-text-main">Arus Kas 6 Bulan Terakhir</h2>
+                    <p class="mt-0.5 text-xs cozy-text-muted">Arahkan kursor pada batang untuk detail pemasukan vs pengeluaran PO</p>
+                </div>
+                <div class="flex items-center gap-4 text-xs font-medium cozy-text-muted">
+                    <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-terracotta"></span>Pemasukan</span>
+                    <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full" style="background-color: var(--bar-outflow);"></span>Pengeluaran PO</span>
+                </div>
+            </div>
+
+            <!-- SVG Render -->
+            <div class="mt-4">
+                <svg viewBox="0 0 620 240" class="h-60 w-full select-none" role="img" aria-label="Grafik Arus Kas 6 Bulan">
+                    <!-- Grid Lines -->
+                    <line x1="56" y1="18" x2="604" y2="18" stroke="var(--border-warm)" stroke-dasharray="4 4" stroke-width="1" />
+                    <text x="48" y="22" text-anchor="end" fill="var(--text-subtle)" font-size="10" font-weight="600">500 Jt</text>
+
+                    <line x1="56" y1="65" x2="604" y2="65" stroke="var(--border-warm)" stroke-dasharray="4 4" stroke-width="1" />
+                    <text x="48" y="69" text-anchor="end" fill="var(--text-subtle)" font-size="10" font-weight="600">375 Jt</text>
+
+                    <line x1="56" y1="112" x2="604" y2="112" stroke="var(--border-warm)" stroke-dasharray="4 4" stroke-width="1" />
+                    <text x="48" y="116" text-anchor="end" fill="var(--text-subtle)" font-size="10" font-weight="600">250 Jt</text>
+
+                    <line x1="56" y1="159" x2="604" y2="159" stroke="var(--border-warm)" stroke-dasharray="4 4" stroke-width="1" />
+                    <text x="48" y="163" text-anchor="end" fill="var(--text-subtle)" font-size="10" font-weight="600">125 Jt</text>
+
+                    <line x1="56" y1="206" x2="604" y2="206" stroke="var(--border-warm)" stroke-width="1" />
+                    <text x="48" y="210" text-anchor="end" fill="var(--text-subtle)" font-size="10" font-weight="600">0</text>
+
+                    <!-- Bars -->
+                    {% set max_nice = 500000000.0 %}
+                    {% set plot_h = 188.0 %}
+                    {% set group_w = 548.0 / (kpis.cashflow_history|length) %}
+                    {% set bar_w = 22.0 %}
+
+                    {% for item in kpis.cashflow_history %}
+                        {% set cx = 56 + loop.index0 * group_w + group_w / 2 %}
+                        {% set in_val = item.inflow|float %}
+                        {% set out_val = item.outflow|float %}
+                        {% set in_h = (in_val / max_nice) * plot_h %}
+                        {% set out_h = (out_val / max_nice) * plot_h %}
+                        {% set in_y = 18 + plot_h - in_h %}
+                        {% set out_y = 18 + plot_h - out_h %}
+                        {% set net = in_val - out_val %}
+
+                        <g class="cursor-pointer"
+                           onmouseenter="showCashflowTooltip(event, '{{ item.month }}', {{ in_val }}, {{ out_val }}, {{ net }})"
+                           onmousemove="moveFloatingTooltip(event)"
+                           onmouseleave="hideFloatingTooltip()">
+                            <rect x="{{ cx - group_w * 0.42 }}" y="18" width="{{ group_w * 0.84 }}" height="{{ plot_h }}" rx="10" fill="transparent" class="transition hover:fill-[#C86446]/5" />
+                            <rect x="{{ cx - bar_w - 3 }}" y="{{ in_y }}" width="{{ bar_w }}" height="{{ in_h }}" rx="6" fill="#C86446" />
+                            <rect x="{{ cx + 3 }}" y="{{ out_y }}" width="{{ bar_w }}" height="{{ out_h }}" rx="6" fill="var(--bar-outflow)" />
+                            <text x="{{ cx }}" y="230" text-anchor="middle" fill="var(--text-muted)" font-size="11" font-weight="600">{{ item.month }}</text>
+                        </g>
+                    {% endfor %}
+                </svg>
+            </div>
+        </div>
+
+        <!-- Tagihan Perlu Perhatian -->
+        <div class="cozy-card flex flex-col rounded-[18px] p-6 sm:p-7 lg:col-span-5">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="font-serif text-lg font-semibold cozy-text-main">Tagihan Perlu Perhatian</h2>
+                    <p class="mt-0.5 text-xs cozy-text-muted">Invoice jatuh tempo & menunggu pelunasan</p>
+                </div>
+                <a href="{{ url_for('invoices.index') }}" class="text-xs font-semibold text-terracotta hover:underline">Lihat Semua</a>
+            </div>
+
+            <div class="mt-5 flex-1 space-y-3">
+                {% if attention_invoices %}
+                    {% for inv in attention_invoices %}
+                        <div class="cozy-row flex items-center justify-between gap-3 rounded-2xl border cozy-border p-4 transition">
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="text-xs font-bold cozy-text-main">{{ inv.inv_number }}</span>
+                                    <span class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold {% if inv.status == 'Jatuh Tempo' %}bg-rosewarm-soft text-rosewarm{% else %}bg-amberwarm-soft text-amberwarm{% endif %}">
+                                        <span class="h-1.5 w-1.5 rounded-full {% if inv.status == 'Jatuh Tempo' %}bg-rosewarm{% else %}bg-amberwarm{% endif %}"></span>
+                                        {{ inv.status }}
+                                    </span>
+                                </div>
+                                <p class="mt-1 truncate text-xs font-medium cozy-text-muted">{{ inv.client }}</p>
+                                <p class="mt-0.5 text-[11px] {% if inv.status == 'Jatuh Tempo' %}font-semibold text-rosewarm{% else %}cozy-text-subtle{% endif %}">Jatuh tempo: {{ inv.due_date|date_id }}</p>
+                            </div>
+                            <div class="shrink-0 text-right">
+                                <p class="tabular-nums text-sm font-bold cozy-text-main">{{ inv.grand_total|currency_idr }}</p>
+                                <a href="{{ url_for('invoices.preview', inv_id=inv.id) }}" class="mt-1 inline-block text-[11px] font-semibold text-terracotta hover:underline">Preview</a>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="flex h-48 flex-col items-center justify-center rounded-2xl border border-dashed cozy-border text-center">
+                        <i data-lucide="sparkles" class="h-7 w-7 text-sage"></i>
+                        <p class="mt-2 text-sm font-semibold cozy-text-main">Semua invoice sudah lunas</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Ringkasan Proyek Aktif Berjalan -->
+    <div class="cozy-card rounded-[18px] p-6 sm:p-7">
+        <div class="flex items-center justify-between">
+            <div>
+                <h2 class="font-serif text-lg font-semibold cozy-text-main">Proyek Aktif Berjalan</h2>
+                <p class="mt-0.5 text-xs cozy-text-muted">Klik kartu proyek untuk mengedit jadwal atau progres di Gantt Chart</p>
+            </div>
+            <a href="{{ url_for('projects.index') }}" class="inline-flex items-center gap-1 text-xs font-semibold text-terracotta hover:underline">
+                Buka Gantt Chart <i data-lucide="arrow-right" class="h-3.5 w-3.5"></i>
+            </a>
+        </div>
+
+        <div class="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {% for p in active_projects %}
+                {% set status_color = '#C86446' %}
+                {% if p.status == 'Selesai' %}
+                    {% set status_color = '#5B7C67' %}
+                {% elif p.status == 'Perencanaan' %}
+                    {% set status_color = '#C98A3A' %}
+                {% elif p.status == 'Tertunda' %}
+                    {% set status_color = '#C45B5B' %}
+                {% endif %}
+
+                <button hx-get="{{ url_for('projects.modal_edit', project_id=p.id) }}" hx-target="#modal-panel" onclick="openModal()" class="cozy-row rounded-2xl border cozy-border p-4 text-left transition">
+                    <div class="flex items-start justify-between gap-2">
+                        <span class="text-[11px] font-semibold cozy-text-subtle">{{ p.code }}</span>
+                        <span class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold" style="background-color: {{ status_color }}22; color: {{ status_color }};">
+                            <span class="h-1.5 w-1.5 rounded-full" style="background-color: {{ status_color }};"></span>
+                            {{ p.status }}
+                        </span>
+                    </div>
+                    <h3 class="mt-1.5 truncate text-sm font-bold cozy-text-main">{{ p.name }}</h3>
+                    <p class="mt-0.5 truncate text-xs cozy-text-muted">{{ p.client }}</p>
+                    <div class="mt-3 flex items-center justify-between text-[11px] cozy-text-muted">
+                        <span class="inline-flex items-center gap-1"><i data-lucide="calendar" class="h-3 w-3"></i> {{ p.start_date|date_id }} – {{ p.end_date|date_id }}</span>
+                        <span class="tabular-nums font-bold" style="color: {{ status_color }};">{{ p.progress }}%</span>
+                    </div>
+                    <div class="mt-2 h-2 w-full overflow-hidden rounded-full cozy-soft">
+                        <div class="h-full rounded-full transition-all" style="width: {{ p.progress }}%; background-color: {{ status_color }};"></div>
+                    </div>
+                </button>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function formatCurrency(num) {
+        return 'Rp ' + Math.round(Number(num) || 0).toLocaleString('id-ID');
+    }
+
+    function showCashflowTooltip(e, month, inflow, outflow, net) {
+        showFloatingTooltip(e, `
+            <p class="font-serif text-sm font-semibold text-white">Arus Kas — ${month} 2026</p>
+            <div class="mt-2.5 space-y-1.5 border-t border-white/10 pt-2.5 text-[11px]">
+                <div class="flex justify-between">
+                    <span class="text-[#E9A189]">Pemasukan (Invoice):</span>
+                    <span class="tabular-nums font-semibold text-white">${formatCurrency(inflow)}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-[#CFC4B8]">Pengeluaran (PO):</span>
+                    <span class="tabular-nums font-semibold text-white">${formatCurrency(outflow)}</span>
+                </div>
+                <div class="flex justify-between border-t border-white/10 pt-1.5">
+                    <span class="text-[#B8AAA0]">Selisih Bersih:</span>
+                    <span class="tabular-nums font-bold ${net >= 0 ? 'text-[#8EC5A1]' : 'text-[#F09A9A]'}">${net >= 0 ? '+' : ''}${formatCurrency(net)}</span>
+                </div>
+            </div>
+        `);
+    }
+</script>
+{% endblock %}

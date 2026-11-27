@@ -1,0 +1,4 @@
+<span class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold {% if status in ['Disetujui', 'Selesai'] %}bg-sage-soft text-sage{% elif status in ['Dikirim'] %}bg-amberwarm-soft text-amberwarm{% elif status in ['Dibatalkan'] %}bg-rosewarm-soft text-rosewarm{% else %}cozy-soft cozy-text-muted{% endif %}">
+    <span class="h-1.5 w-1.5 rounded-full {% if status in ['Disetujui', 'Selesai'] %}bg-sage{% elif status in ['Dikirim'] %}bg-amberwarm{% elif status in ['Dibatalkan'] %}bg-rosewarm{% else %}bg-[#9E8F86]{% endif %}"></span>
+    {{ status }}
+</span>

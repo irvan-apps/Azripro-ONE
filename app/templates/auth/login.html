@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="oatmeal">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Masuk — Azripro ONE</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root, [data-theme="oatmeal"] {
+            --bg-page: #F7F3EC;
+            --bg-card: #FFFDF9;
+            --bg-soft: #EFE8DC;
+            --border-warm: #E6DDD0;
+            --text-main: #2C221E;
+            --text-muted: #7A6B63;
+            --input-bg: #FFFDF9;
+        }
+        body { background-color: var(--bg-page); color: var(--text-main); font-family: 'Plus Jakarta Sans', sans-serif; }
+        .cozy-card { background-color: var(--bg-card); border: 1px solid var(--border-warm); }
+        .cozy-input { background-color: var(--input-bg); border: 1px solid var(--border-warm); color: var(--text-main); }
+        .cozy-input:focus { outline: none; border-color: #C86446; box-shadow: 0 0 0 3px rgba(200, 100, 70, 0.18); }
+    </style>
+</head>
+<body class="flex min-h-screen items-center justify-center p-4">
+
+    <div class="cozy-card w-full max-w-md rounded-[24px] p-8 shadow-xl sm:p-10">
+        <!-- Logo & Header -->
+        <div class="text-center">
+            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#C86446] text-white shadow-md">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+                    <path d="M4 18L10.5 5H13.5L20 18H16.7L15.3 15H8.7L7.3 18H4Z" fill="currentColor"/>
+                    <path d="M9.9 12.3H14.1L12 7.8L9.9 12.3Z" fill="#2C221E" fill-opacity="0.28"/>
+                    <circle cx="19" cy="6" r="2.5" fill="#FFFDF9"/>
+                </svg>
+            </div>
+            <h1 class="mt-4 font-serif text-2xl font-bold tracking-tight text-[#2C221E]">AZRIPRO <span class="text-[#C86446]">ONE</span></h1>
+            <p class="mt-1 text-xs text-[#7A6B63]">Manajemen Proyek, PO & Keuangan Studio</p>
+        </div>
+
+        <!-- Flash messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="mt-5 space-y-2">
+                    {% for category, message in messages %}
+                        <div class="rounded-2xl p-3 text-xs font-semibold {% if category == 'rose' %}bg-[#C45B5B]/15 text-[#C45B5B]{% else %}bg-[#5B7C67]/15 text-[#5B7C67]{% endif %}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <!-- Form Login -->
+        <form method="POST" action="{{ url_for('auth.login', next=request.args.get('next')) }}" class="mt-6 space-y-4">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div>
+                <label class="mb-1.5 block text-xs font-semibold text-[#2C221E]">Username atau Email</label>
+                <div class="relative">
+                    <i data-lucide="user" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9E8F86]"></i>
+                    <input required type="text" name="username" value="admin" class="cozy-input w-full rounded-2xl py-2.5 pl-10 pr-4 text-sm" placeholder="admin">
+                </div>
+            </div>
+
+            <div>
+                <label class="mb-1.5 block text-xs font-semibold text-[#2C221E]">Kata Sandi</label>
+                <div class="relative">
+                    <i data-lucide="lock" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9E8F86]"></i>
+                    <input required type="password" name="password" value="admin123" class="cozy-input w-full rounded-2xl py-2.5 pl-10 pr-4 text-sm" placeholder="admin123">
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs">
+                <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" name="remember" checked class="h-4 w-4 accent-[#C86446] rounded">
+                    <span class="text-[#7A6B63]">Ingat saya</span>
+                </label>
+                <span class="text-[#7A6B63]">Akun Demo Default</span>
+            </div>
+
+            <button type="submit" class="w-full rounded-2xl bg-[#C86446] py-3 text-sm font-semibold text-white shadow-md transition hover:bg-[#B25438] active:scale-[0.98]">
+                Masuk ke Aplikasi
+            </button>
+        </form>
+
+        <div class="mt-6 rounded-2xl border border-[#E6DDD0] bg-[#EFE8DC]/50 p-3.5 text-center text-[11px] text-[#7A6B63]">
+            <p><strong class="text-[#2C221E]">Kredensial Demo:</strong> admin / admin123</p>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>

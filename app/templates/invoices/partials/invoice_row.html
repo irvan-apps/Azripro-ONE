@@ -1,0 +1,40 @@
+<tr id="inv-row-{{ inv.id }}" class="cozy-row transition">
+    <td class="whitespace-nowrap px-6 py-4 font-bold cozy-text-main">{{ inv.inv_number }}</td>
+    <td class="max-w-xs px-4 py-4">
+        <p class="font-semibold cozy-text-main">{{ inv.client }}</p>
+        <p class="mt-0.5 truncate text-xs cozy-text-subtle">{{ inv.project.name if inv.project else '-' }}</p>
+    </td>
+    <td class="whitespace-nowrap px-4 py-4 text-xs">
+        <p class="{% if inv.status == 'Jatuh Tempo' %}font-bold text-rosewarm{% else %}font-medium cozy-text-main{% endif %}">{{ inv.due_date|date_id }}</p>
+        <p class="mt-0.5 cozy-text-subtle">Terbit: {{ inv.issue_date|date_id }}</p>
+    </td>
+    <td class="tabular-nums whitespace-nowrap px-4 py-4">
+        <p class="font-bold cozy-text-main">{{ inv.grand_total|currency_idr }}</p>
+        <p class="mt-0.5 text-[11px] cozy-text-subtle">{% if inv.include_ppn %}Incl. PPN 11%{% else %}Non-PPN{% endif %}</p>
+    </td>
+    <td class="whitespace-nowrap px-4 py-4">
+        <span class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold {% if inv.status == 'Lunas' %}bg-sage-soft text-sage{% elif inv.status == 'Jatuh Tempo' %}bg-rosewarm-soft text-rosewarm{% elif inv.status == 'Menunggu' %}bg-amberwarm-soft text-amberwarm{% else %}cozy-soft cozy-text-muted{% endif %}">
+            <span class="h-1.5 w-1.5 rounded-full {% if inv.status == 'Lunas' %}bg-sage{% elif inv.status == 'Jatuh Tempo' %}bg-rosewarm{% elif inv.status == 'Menunggu' %}bg-amberwarm{% else %}bg-[#9E8F86]{% endif %}"></span>
+            {{ inv.status }}
+        </span>
+    </td>
+    <td class="whitespace-nowrap px-6 py-4 text-right">
+        <div class="inline-flex items-center gap-2">
+            {% if inv.status != 'Lunas' %}
+                <button
+                    hx-post="{{ url_for('invoices.mark_paid', inv_id=inv.id) }}"
+                    hx-target="#inv-row-{{ inv.id }}"
+                    hx-swap="outerHTML"
+                    class="inline-flex items-center gap-1 rounded-xl bg-sage px-3 py-1.5 text-xs font-semibold text-white transition hover:opacity-90"
+                >
+                    <i data-lucide="check" class="h-3.5 w-3.5"></i>
+                    Tandai Lunas
+                </button>
+            {% endif %}
+            <a href="{{ url_for('invoices.preview', inv_id=inv.id) }}" class="cozy-input inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold hover:border-terracotta">
+                <i data-lucide="printer" class="h-3.5 w-3.5 text-terracotta"></i>
+                Preview
+            </a>
+        </div>
+    </td>
+</tr>

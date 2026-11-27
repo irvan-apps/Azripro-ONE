@@ -1,0 +1,153 @@
+<!-- TABEL GANTT CHART -->
+<div class="cozy-card overflow-hidden rounded-[18px]">
+    <div class="overflow-x-auto">
+        <div style="min-width: calc(280px + {{ timeline_width }}px);" class="relative">
+
+            <!-- Header Tabel Gantt -->
+            <div class="flex border-b cozy-border" style="background-color: var(--bg-soft);">
+                <!-- Kolom Kiri Sticky -->
+                <div class="gantt-sticky-col flex w-[270px] shrink-0 items-center border-r cozy-border px-4 py-3 text-[11px] font-bold uppercase tracking-wider cozy-text-muted sm:w-[460px] lg:w-[540px]" style="background-color: var(--bg-soft);">
+                    <div class="min-w-0 flex-1 pr-2">Nama Proyek & Klien</div>
+                    <div class="hidden w-24 shrink-0 text-center sm:block">Status</div>
+                    <div class="hidden w-28 shrink-0 text-right lg:block">Nilai Kontrak</div>
+                    <div class="w-14 shrink-0 text-right">Progres</div>
+                </div>
+
+                <!-- Header Timeline Bulan & Minggu -->
+                <div class="relative shrink-0" style="width: {{ timeline_width }}px;">
+                    <!-- Baris Bulan -->
+                    <div class="flex border-b cozy-border">
+                        {% for m in bounds.months %}
+                            {% set m_width = (m.days * day_width)|round|int %}
+                            <div style="width: {{ m_width }}px; {% if loop.index is odd %}background-color: var(--bg-grid-alt);{% endif %}" class="shrink-0 border-r cozy-border px-3 py-2 text-xs font-bold cozy-text-main truncate">
+                                {{ m.label }}
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Baris Minggu -->
+                    <div class="relative flex h-7 items-center text-[10px] font-semibold cozy-text-subtle">
+                        {% if zoom_mode == 'weekly' %}
+                            {% for w in week_ticks %}
+                                <div style="width: {{ w.width }}px;" class="shrink-0 truncate border-r cozy-border px-1 text-center">{{ w.label }}</div>
+                            {% endfor %}
+                        {% else %}
+                            {% for m in bounds.months %}
+                                {% set m_width = (m.days * day_width)|round|int %}
+                                <div style="width: {{ m_width }}px;" class="grid shrink-0 grid-cols-4 border-r cozy-border text-center">
+                                    <span class="border-r border-dashed cozy-border py-1">M1</span>
+                                    <span class="border-r border-dashed cozy-border py-1">M2</span>
+                                    <span class="border-r border-dashed cozy-border py-1">M3</span>
+                                    <span class="py-1">M4</span>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+
+                        <!-- Penanda Hari Ini -->
+                        {% if show_today_line %}
+                            <div style="left: {{ today_left_px }}px;" class="pointer-events-none absolute -top-0.5 z-30 -translate-x-1/2 whitespace-nowrap rounded-full bg-terracotta px-2 py-0.5 text-[9px] font-bold tracking-wide text-white shadow-sm">
+                                Hari Ini
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Baris-Baris Proyek -->
+            <div class="divide-y cozy-border">
+                {% if gantt_items %}
+                    {% for item in gantt_items %}
+                        {% set p = item.project %}
+                        {% set status_color = '#C86446' %}
+                        {% set track_color = 'rgba(200, 100, 70, 0.24)' %}
+                        {% if p.status == 'Selesai' %}
+                            {% set status_color = '#5B7C67' %}
+                            {% set track_color = 'rgba(91, 124, 103, 0.24)' %}
+                        {% elif p.status == 'Perencanaan' %}
+                            {% set status_color = '#C98A3A' %}
+                            {% set track_color = 'rgba(201, 138, 58, 0.24)' %}
+                        {% elif p.status == 'Tertunda' %}
+                            {% set status_color = '#C45B5B' %}
+                            {% set track_color = 'rgba(196, 91, 91, 0.24)' %}
+                        {% endif %}
+
+                        <div hx-get="{{ url_for('projects.modal_edit', project_id=p.id) }}" hx-target="#modal-panel" onclick="openModal()" class="gantt-row flex cursor-pointer items-stretch transition hover:bg-[var(--bg-hover)]">
+                            <!-- Kolom Kiri Sticky -->
+                            <div class="gantt-sticky-col flex w-[270px] shrink-0 items-center border-r cozy-border px-4 py-3.5 transition sm:w-[460px] lg:w-[540px]">
+                                <div class="min-w-0 flex-1 pr-3">
+                                    <p class="truncate text-xs font-bold cozy-text-main sm:text-[13px]">{{ p.name }}</p>
+                                    <p class="mt-0.5 truncate text-[11px] cozy-text-muted">{{ p.client }}</p>
+                                    <div class="mt-1 flex items-center gap-2 sm:hidden">
+                                        <span class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold" style="background-color: {{ status_color }}22; color: {{ status_color }};">
+                                            {{ p.status }}
+                                        </span>
+                                        <span class="tabular-nums text-[10px] font-semibold cozy-text-subtle">{{ p.value|currency_compact }}</span>
+                                    </div>
+                                </div>
+                                <div class="hidden w-24 shrink-0 justify-center sm:flex">
+                                    <span class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold" style="background-color: {{ status_color }}22; color: {{ status_color }};">
+                                        <span class="h-1.5 w-1.5 rounded-full" style="background-color: {{ status_color }};"></span>
+                                        {{ p.status }}
+                                    </span>
+                                </div>
+                                <div class="tabular-nums hidden w-28 shrink-0 text-right text-xs font-semibold cozy-text-main lg:block">
+                                    {{ p.value|currency_compact }}
+                                </div>
+                                <div class="tabular-nums w-14 shrink-0 text-right text-xs font-bold" style="color: {{ status_color }};">
+                                    {{ p.progress }}%
+                                </div>
+                            </div>
+
+                            <!-- Area Timeline Kanan -->
+                            <div class="relative flex shrink-0 items-center" style="width: {{ timeline_width }}px; min-height: 68px;">
+                                <!-- Grid Kolom Background -->
+                                <div class="pointer-events-none absolute inset-0 flex">
+                                    {% if zoom_mode == 'weekly' %}
+                                        {% for w in week_ticks %}
+                                            <div style="width: {{ w.width }}px; {% if loop.index is odd %}background-color: var(--bg-grid-alt);{% endif %}" class="h-full shrink-0 border-r border-dashed cozy-border"></div>
+                                        {% endfor %}
+                                    {% else %}
+                                        {% for m in bounds.months %}
+                                            {% set m_width = (m.days * day_width)|round|int %}
+                                            <div style="width: {{ m_width }}px; {% if loop.index is odd %}background-color: var(--bg-grid-alt);{% endif %}" class="h-full shrink-0 border-r cozy-border"></div>
+                                        {% endfor %}
+                                    {% endif %}
+                                </div>
+
+                                <!-- Penanda Hari Ini Garis Vertikal -->
+                                {% if show_today_line %}
+                                    <div style="left: {{ today_left_px }}px;" class="pointer-events-none absolute inset-y-0 z-10 border-l-2 border-dashed border-terracotta/75"></div>
+                                {% endif %}
+
+                                <!-- Batang Gantt Chart -->
+                                <div
+                                    onmouseenter="showProjectTooltip(event, '{{ p.code }}', '{{ p.name|e }}', '{{ p.client|e }}', '{{ p.status }}', '{{ p.start_date|date_id }}', '{{ p.end_date|date_id }}', {{ item.duration_days }}, '{{ p.value|currency_idr }}', {{ p.progress }}, '{{ status_color }}')"
+                                    onmousemove="moveFloatingTooltip(event)"
+                                    onmouseleave="hideFloatingTooltip()"
+                                    style="left: {{ item.bar_left }}px; width: {{ item.bar_width }}px; background-color: {{ track_color }}; border: 1px solid {{ status_color }}55;"
+                                    class="gantt-bar-wrap relative z-[15] h-9 overflow-hidden rounded-xl"
+                                >
+                                    <div style="width: {{ p.progress }}%; background-color: {{ status_color }};" class="absolute inset-y-0 left-0 rounded-l-xl transition-all duration-300"></div>
+                                    <div class="relative z-10 flex h-full items-center justify-between gap-2 px-2.5 text-[11px] font-bold">
+                                        <span class="truncate {% if p.progress >= 45 %}text-white{% else %}cozy-text-main{% endif %}">
+                                            {% if item.bar_width > 120 %}{{ p.name }}{% endif %}
+                                        </span>
+                                        <span class="tabular-nums shrink-0 rounded-md px-1.5 py-0.5 text-[10px] {% if p.progress >= 85 %}bg-black/20 text-white{% else %}bg-white/90 text-[#2C221E]{% endif %}">
+                                            {{ p.progress }}%
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="flex flex-col items-center justify-center py-16 text-center">
+                        <i data-lucide="calendar-x" class="h-9 w-9 cozy-text-subtle"></i>
+                        <p class="mt-3 font-serif text-base font-semibold cozy-text-main">Tidak ada proyek ditemukan</p>
+                        <p class="mt-1 text-xs cozy-text-muted">Coba ubah filter status atau tambahkan proyek baru.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>

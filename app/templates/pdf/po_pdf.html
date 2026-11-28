@@ -101,7 +101,7 @@
 
     <div class="signature">
         <p style="font-size: 9pt; color: #7A6B63; margin-bottom: 50px;">Disetujui oleh,<br><strong>{{ company.brand }}</strong></p>
-        <p style="font-weight: bold; border-top: 1px dashed #CBBFB1; padding-top: 5px;">Azri Pratama<br><span style="font-size: 8pt; font-weight: normal; color: #7A6B63;">Finance Director</span></p>
+        <p style="font-weight: bold; border-top: 1px dashed #CBBFB1; padding-top: 5px;">{{ company.signer_name or 'Azri Pratama' }}<br><span style="font-size: 8pt; font-weight: normal; color: #7A6B63;">{{ company.signer_title or 'Finance & Project Director' }}</span></p>
     </div>
 </body>
 </html>

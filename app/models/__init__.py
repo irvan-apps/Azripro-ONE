@@ -21,6 +21,7 @@ from app.models.user import User
 from app.models.project import Project
 from app.models.po import PurchaseOrder, POItem
 from app.models.invoice import Invoice, InvoiceItem
+from app.models.company_setting import CompanySetting
 
 __all__ = [
     'AuditMixin',
@@ -29,5 +30,6 @@ __all__ = [
     'PurchaseOrder',
     'POItem',
     'Invoice',
-    'InvoiceItem'
+    'InvoiceItem',
+    'CompanySetting'
 ]

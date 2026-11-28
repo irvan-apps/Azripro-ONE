@@ -135,8 +135,8 @@
                     <p class="text-[#7A6B63]">Disetujui oleh,</p>
                     <p class="font-serif font-bold text-[#2C221E]">{{ company.brand }}</p>
                     <div class="my-8 border-b border-dashed border-[#CBBFB1]"></div>
-                    <p class="font-bold text-[#2C221E]">Azri Pratama</p>
-                    <p class="text-[11px] text-[#7A6B63]">Finance & Project Director</p>
+                    <p class="font-bold text-[#2C221E]">{{ company.signer_name or 'Azri Pratama' }}</p>
+                    <p class="text-[11px] text-[#7A6B63]">{{ company.signer_title or 'Finance & Project Director' }}</p>
                 </div>
             </div>
         </div>

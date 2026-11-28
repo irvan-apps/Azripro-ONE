@@ -51,8 +51,12 @@ def create_app(config_class=Config):
     # Global context processor
     @app.context_processor
     def inject_global_data():
-        return {
-            'company': {
+        try:
+            from app.services.company_service import get_company_settings
+            setting = get_company_settings()
+            comp_data = setting.to_dict()
+        except Exception:
+            comp_data = {
                 'brand': app.config.get('COMPANY_BRAND'),
                 'legal_name': app.config.get('COMPANY_LEGAL_NAME'),
                 'tagline': app.config.get('COMPANY_TAGLINE'),
@@ -62,8 +66,13 @@ def create_app(config_class=Config):
                 'npwp': app.config.get('COMPANY_NPWP'),
                 'bank_mandiri': app.config.get('COMPANY_BANK_MANDIRI'),
                 'bank_bca': app.config.get('COMPANY_BANK_BCA'),
-                'bank_holder': app.config.get('COMPANY_BANK_HOLDER')
-            },
+                'bank_holder': app.config.get('COMPANY_BANK_HOLDER'),
+                'signer_name': 'Azri Pratama',
+                'signer_title': 'Finance & Project Director'
+            }
+
+        return {
+            'company': comp_data,
             'today_iso': date.today().isoformat()
         }
 
@@ -73,11 +82,13 @@ def create_app(config_class=Config):
     from app.routes.projects import projects_bp
     from app.routes.po import po_bp
     from app.routes.invoices import invoices_bp
+    from app.routes.settings import settings_bp
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(dashboard_bp)
     app.register_blueprint(projects_bp, url_prefix='/projects')
     app.register_blueprint(po_bp, url_prefix='/po')
     app.register_blueprint(invoices_bp, url_prefix='/invoices')
+    app.register_blueprint(settings_bp)
 
     return app

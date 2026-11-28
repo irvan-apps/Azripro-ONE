@@ -7,6 +7,7 @@ from app.models.user import User
 from app.models.project import Project
 from app.models.po import PurchaseOrder, POItem
 from app.models.invoice import Invoice, InvoiceItem
+from app.models.company_setting import CompanySetting
 
 def seed_database():
     app = create_app()
@@ -30,6 +31,29 @@ def seed_database():
             print("Default admin user created: admin / admin123")
         else:
             print("Admin user already exists.")
+
+        # 1.1 Company Settings
+        company_setting = CompanySetting.query.first()
+        if not company_setting:
+            company_setting = CompanySetting(
+                brand='Azripro ONE',
+                legal_name='PT Azripro One Solusi Proyek',
+                tagline='Project Management, Procurement & Financial Operations',
+                address='BSD Green Office Park 6 Lt. 4, Jl. Grand Boulevard, Tangerang Selatan 15345',
+                phone='(021) 5091-7740',
+                email='finance@azripro-one.co.id',
+                npwp='04.921.630.8-411.000',
+                bank_mandiri='Bank Mandiri (Cab. BSD City) — 164-00-0882914-2',
+                bank_bca='Bank BCA (KCP Bintaro Jaya) — 680-554-1920',
+                bank_holder='Azripro ONE (PT Azripro One Solusi Proyek)',
+                signer_name='Azri Pratama',
+                signer_title='Finance & Project Director'
+            )
+            db.session.add(company_setting)
+            db.session.commit()
+            print("Default company settings initialized.")
+        else:
+            print("Company settings already exist.")
 
         # Check if projects already seeded
         if Project.query.count() > 0:

@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}Pengaturan Perusahaan{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-4xl space-y-6">
+    <!-- Header & Sub-navigation Tabs -->
+    <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+            <h1 class="font-serif text-2xl font-semibold tracking-tight cozy-text-main sm:text-3xl">Pengaturan Perusahaan</h1>
+            <p class="mt-1 text-sm cozy-text-muted">Kelola identitas brand studio, alamat, rekening bank resmi, dan penandatangan dokumen PO & Invoice.</p>
+        </div>
+        <div class="flex items-center gap-2 rounded-2xl p-1 cozy-soft">
+            <a href="{{ url_for('settings.company') }}" class="rounded-xl bg-terracotta px-4 py-2 text-xs font-semibold text-white shadow-xs">
+                Perusahaan
+            </a>
+            <a href="{{ url_for('settings.users') }}" class="rounded-xl px-4 py-2 text-xs font-semibold cozy-text-muted hover:opacity-80">
+                Pengguna
+            </a>
+        </div>
+    </div>
+
+    <!-- Company Settings Form Card -->
+    <div class="cozy-card overflow-hidden rounded-[20px]">
+        <div class="border-b cozy-border px-6 py-5">
+            <h2 class="font-serif text-lg font-semibold cozy-text-main">Identitas & Legalitas Studio</h2>
+            <p class="text-xs cozy-text-muted">Nama brand dan informasi ini akan langsung tampil di seluruh aplikasi, kop surat, dan PDF resmi.</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('settings.company') }}" class="space-y-6 p-6 sm:p-8">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <!-- Baris 1: Brand Name & Legal Name -->
+            <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                <div>
+                    <label class="mb-1.5 block text-xs font-semibold cozy-text-main">
+                        Nama Brand Tampilan <span class="text-terracotta">*</span>
+                    </label>
+                    <input required type="text" name="brand" value="{{ company.brand }}" placeholder="Contoh: Azripro ONE" class="cozy-input w-full rounded-2xl px-4 py-2.5 text-sm">
+                    <p class="mt-1 text-[11px] cozy-text-subtle">Nama yang tampil di header aplikasi dan kop dokumen.</p>
+                </div>
+                <div>
+                    <label class="mb-1.5 block text-xs font-semibold cozy-text-main">
+                        Nama Badan Hukum (Legal) <span class="text-terracotta">*</span>
+                    </label>
+                    <input required type="text" name="legal_name" value="{{ company.legal_name }}" placeholder="Contoh: PT Azripro One Solusi Proyek" class="cozy-input w-full rounded-2xl px-4 py-2.5 text-sm">
+                    <p class="mt-1 text-[11px] cozy-text-subtle">Dicantumkan pada kop resmi dan perjanjian.</p>
+                </div>
+            </div>
+
+            <!-- Baris 2: Tagline & NPWP -->
+            <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                <div>
+                    <label class="mb-1.5 block text-xs font-semibold cozy-text-main">Tagline / Bidang Usaha</label>
+                    <input type="text" name="tagline" value="{{ company.tagline or '' }}" placeholder="Project Management, Procurement & Financial Operations" class="cozy-input w-full rounded-2xl px-4 py-2.5 text-sm">
+                </div>
+                <div>
+                    <label class="mb-1.5 block text-xs font-semibold cozy-text-main">NPWP Perusahaan</label>
+                    <input type="text" name="npwp" value="{{ company.npwp or '' }}" placeholder="04.921.630.8-411.000" class="cozy-input tabular-nums w-full rounded-2xl px-4 py-2.5 text-sm">
+                </div>
+            </div>
+
+            <!-- Baris 3: Alamat Lengkap -->
+            <div>
+                <label class="mb-1.5 block text-xs font-semibold cozy-text-main">Alamat Kantor / Studio</label>
+                <textarea name="address" rows="2" placeholder="Alamat lengkap operasional..." class="cozy-input w-full rounded-2xl px-4 py-2.5 text-sm">{{ company.address or '' }}</textarea>
+            </div>
+
+            <!-- Baris 4: Telepon & Email -->
+            <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                <div>
+                    <label class="mb-1.5 block text-xs font-semibold cozy-text-main">Nomor Telepon</label>
+                    <input type="text" name="phone" value="{{ company.phone or '' }}" placeholder="(021) 5091-7740" class="cozy-input tabular-nums w-full rounded-2xl px-4 py-2.5 text-sm">
+                </div>
+                <div>
+                    <label class="mb-1.5 block text-xs font-semibold cozy-text-main">Email Resmi Finansial</label>
+                    <input type="email" name="email" value="{{ company.email or '' }}" placeholder="finance@azripro-one.co.id" class="cozy-input w-full rounded-2xl px-4 py-2.5 text-sm">
+                </div>
+            </div>
+
+            <!-- Section Rekening Bank Resmi -->
+            <div class="rounded-2xl border cozy-border p-5 cozy-soft">
+                <div class="mb-4">
+                    <h3 class="font-serif text-base font-semibold cozy-text-main">Rekening Bank Resmi Perusahaan</h3>
+                    <p class="text-xs cozy-text-muted">Informasi rekening tujuan transfer yang tercetak di setiap Invoice klien.</p>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div>
+                            <label class="mb-1.5 block text-xs font-semibold cozy-text-main">Rekening Bank Mandiri</label>
+                            <input type="text" name="bank_mandiri" value="{{ company.bank_mandiri or '' }}" placeholder="Bank Mandiri (Cab. BSD City) — 164-00-0882914-2" class="cozy-input w-full rounded-xl px-3.5 py-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="mb-1.5 block text-xs font-semibold cozy-text-main">Rekening Bank BCA</label>
+                            <input type="text" name="bank_bca" value="{{ company.bank_bca or '' }}" placeholder="Bank BCA (KCP Bintaro Jaya) — 680-554-1920" class="cozy-input w-full rounded-xl px-3.5 py-2 text-sm">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="mb-1.5 block text-xs font-semibold cozy-text-main">Nama Pemilik Rekening (Atas Nama)</label>
+                        <input type="text" name="bank_holder" value="{{ company.bank_holder or '' }}" placeholder="Azripro ONE (PT Azripro One Solusi Proyek)" class="cozy-input w-full rounded-xl px-3.5 py-2 text-sm">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section Tanda Tangan Dokumen -->
+            <div class="rounded-2xl border cozy-border p-5">
+                <div class="mb-4">
+                    <h3 class="font-serif text-base font-semibold cozy-text-main">Pejabat Penandatangan Dokumen</h3>
+                    <p class="text-xs cozy-text-muted">Nama dan jabatan yang dicetak di kolom tanda tangan surat jalan PO dan Invoice.</p>
+                </div>
+
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div>
+                        <label class="mb-1.5 block text-xs font-semibold cozy-text-main">Nama Penandatangan</label>
+                        <input type="text" name="signer_name" value="{{ company.signer_name or 'Azri Pratama' }}" placeholder="Azri Pratama" class="cozy-input w-full rounded-xl px-3.5 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label class="mb-1.5 block text-xs font-semibold cozy-text-main">Jabatan Penandatangan</label>
+                        <input type="text" name="signer_title" value="{{ company.signer_title or 'Finance & Project Director' }}" placeholder="Finance & Project Director" class="cozy-input w-full rounded-xl px-3.5 py-2 text-sm">
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-3 border-t cozy-border pt-5">
+                <button type="submit" class="inline-flex items-center gap-2 rounded-2xl bg-terracotta px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-terracotta-hover active:scale-[0.98]">
+                    <i data-lucide="check" class="h-4 w-4"></i>
+                    Simpan Perubahan Perusahaan
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

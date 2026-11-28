@@ -33,7 +33,19 @@ Aplikasi web manajemen finansial dan operasional studio modern bergaya **"Cozy &
    - Tombol **Tandai Lunas** via HTMX yang langsung mengubah status secara inline dan memperbarui KPI Dashboard.
    - Preview & Download PDF dengan rekening transfer bank resmi perusahaan (Bank Mandiri & Bank BCA).
 
-5. **Sistem Desain "Cozy & Warm Studio":**
+5. **Pengaturan Perusahaan (Company Settings):**
+   - Kustomisasi dinamis nama brand tampilan, nama badan hukum (PT), tagline, alamat studio, telepon & email resmi.
+   - Pengaturan nomor NPWP dan nomor rekening bank transfer resmi perusahaan (Bank Mandiri & Bank BCA) beserta nama pemilik rekening.
+   - Pengaturan pejabat penandatangan dokumen resmi (Nama & Jabatan Direktur).
+   - Seluruh perubahan data langsung tersinkronisasi seketika ke seluruh aplikasi, header, sidebar, kop surat, dan cetakan PDF invoice & PO.
+
+6. **Manajemen Pengguna (User Management):**
+   - Daftar seluruh anggota tim beserta username, email, peran, dan status akun.
+   - Tambah pengguna baru dengan pemilihan peran (**Admin** / **Staff**) dan kata sandi terenkripsi aman (`pbkdf2:sha256`).
+   - Modal edit informasi pengguna & reset kata sandi via HTMX.
+   - Toggle status aktif/nonaktif akun dan penghapusan pengguna dengan proteksi akun aktif diri sendiri.
+
+7. **Sistem Desain "Cozy & Warm Studio":**
    - Toggle tema **Oatmeal (Terang Hangat)** dan **Espresso (Gelap Hangat)** tersimpan di `localStorage`.
    - Tipografi Google Fonts: **Fraunces** (display/heading) & **Plus Jakarta Sans** (UI & tabel angka tabular).
    - Monogram geometris **Azripro ONE** di sidebar dan kop dokumen resmi.

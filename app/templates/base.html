@@ -220,7 +220,7 @@
                         </svg>
                     </div>
                     <div class="min-w-0">
-                        <span class="block font-serif text-[17px] font-bold tracking-tight cozy-text-main">AZRIPRO <span class="text-terracotta">ONE</span></span>
+                        <span class="block font-serif text-[17px] font-bold tracking-tight cozy-text-main">{{ company.brand }}</span>
                         <span class="block text-[11px] font-medium cozy-text-muted">Proyek, PO & Keuangan</span>
                     </div>
                 </a>
@@ -258,6 +258,23 @@
                     <span class="flex items-center gap-3">
                         <i data-lucide="receipt" class="h-4 w-4"></i>
                         <span>Invoice</span>
+                    </span>
+                </a>
+
+                <!-- Pengaturan Sistem -->
+                <p class="px-3 pt-3 pb-2 text-[11px] font-semibold uppercase tracking-widest cozy-text-subtle">Pengaturan Sistem</p>
+
+                <a href="{{ url_for('settings.company') }}" class="flex w-full items-center justify-between rounded-2xl px-4 py-3 text-sm font-medium transition-all {% if request.endpoint == 'settings.company' %}bg-terracotta-soft text-terracotta font-semibold{% else %}cozy-text-muted hover:bg-[var(--bg-hover)]{% endif %}">
+                    <span class="flex items-center gap-3">
+                        <i data-lucide="building-2" class="h-4 w-4"></i>
+                        <span>Perusahaan</span>
+                    </span>
+                </a>
+
+                <a href="{{ url_for('settings.users') }}" class="flex w-full items-center justify-between rounded-2xl px-4 py-3 text-sm font-medium transition-all {% if request.endpoint == 'settings.users' %}bg-terracotta-soft text-terracotta font-semibold{% else %}cozy-text-muted hover:bg-[var(--bg-hover)]{% endif %}">
+                    <span class="flex items-center gap-3">
+                        <i data-lucide="users" class="h-4 w-4"></i>
+                        <span>Pengguna</span>
                     </span>
                 </a>
             </nav>
@@ -303,7 +320,7 @@
 
                     <!-- Mobile Brand -->
                     <div class="flex items-center gap-2 lg:hidden">
-                        <span class="font-serif text-base font-bold tracking-tight cozy-text-main">AZRIPRO <span class="text-terracotta">ONE</span></span>
+                        <span class="font-serif text-base font-bold tracking-tight cozy-text-main">{{ company.brand }}</span>
                     </div>
 
                     <!-- Global Search Bar -->

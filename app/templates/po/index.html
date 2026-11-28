@@ -9,10 +9,16 @@
             <h1 class="font-serif text-2xl font-semibold tracking-tight cozy-text-main sm:text-3xl">Purchase Order (PO)</h1>
             <p class="mt-1 text-sm cozy-text-muted">Kelola pengadaan vendor dengan kalkulasi subtotal, opsi PPN 11%, dan cetak dokumen resmi.</p>
         </div>
-        <button hx-get="{{ url_for('po.modal_new') }}" hx-target="#modal-panel" onclick="openModal()" class="inline-flex items-center justify-center gap-2 rounded-2xl bg-terracotta px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-terracotta-hover">
-            <i data-lucide="plus" class="h-4 w-4"></i>
-            Buat PO Baru
-        </button>
+        <div class="flex items-center gap-2.5">
+            <a href="{{ url_for('po.export_csv', status=status_filter) }}" class="cozy-card inline-flex items-center justify-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-semibold cozy-text-main shadow-sm transition hover:border-terracotta">
+                <i data-lucide="file-spreadsheet" class="h-4 w-4 text-sage"></i>
+                <span>Export CSV</span>
+            </a>
+            <button hx-get="{{ url_for('po.modal_new') }}" hx-target="#modal-panel" onclick="openModal()" class="inline-flex items-center justify-center gap-2 rounded-2xl bg-terracotta px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-terracotta-hover">
+                <i data-lucide="plus" class="h-4 w-4"></i>
+                <span>Buat PO Baru</span>
+            </button>
+        </div>
     </div>
 
     <!-- Filter & Search Toolbar -->

@@ -258,5 +258,61 @@ class AzriproFinTestCase(unittest.TestCase):
         self.assertEqual(res.status_code, 200)
         self.assertEqual(Project.query.count(), 6)
 
+    def test_project_profitability_and_margins(self):
+        """Test calculation of project gross profit, margin %, and milestone billing."""
+        from app.models.project import Project
+        p = Project.query.filter_by(code='AZP-2026-001').first()
+        self.assertIsNotNone(p)
+        self.assertGreater(p.value, Decimal('0.00'))
+        self.assertIsInstance(p.total_invoiced, Decimal)
+        self.assertIsInstance(p.total_po_cost, Decimal)
+        self.assertIsInstance(p.gross_profit, Decimal)
+        self.assertIsInstance(p.gross_margin_pct, float)
+        self.assertIsInstance(p.billing_progress_pct, float)
+        self.assertGreaterEqual(p.gross_margin_pct, 0.0)
+
+    def test_surat_jalan_and_bast_generation(self):
+        """Test PO Surat Jalan preview and PDF rendering."""
+        self.client.post('/login', data={'username': 'admin', 'password': 'admin123'})
+        from app.models.po import PurchaseOrder
+        po = PurchaseOrder.query.first()
+        self.assertIsNotNone(po)
+
+        # GET /po/<id>/surat-jalan
+        res = self.client.get(f'/po/{po.id}/surat-jalan')
+        self.assertEqual(res.status_code, 200)
+        self.assertIn(b'SURAT JALAN / BAST', res.data)
+        self.assertIn(po.po_number.encode(), res.data)
+
+        # GET /po/<id>/surat-jalan/pdf
+        res = self.client.get(f'/po/{po.id}/surat-jalan/pdf')
+        self.assertEqual(res.status_code, 200)
+        # WeasyPrint produces %PDF or fallback HTML
+        self.assertTrue(res.data.startswith(b'%PDF') or b'SURAT JALAN' in res.data)
+
+    def test_export_csv_po_and_invoices(self):
+        """Test exporting PO and Invoices to CSV."""
+        self.client.post('/login', data={'username': 'admin', 'password': 'admin123'})
+        res_po = self.client.get('/po/export')
+        self.assertEqual(res_po.status_code, 200)
+        self.assertEqual(res_po.headers.get('Content-Type'), 'text/csv; charset=utf-8')
+        self.assertIn(b'Nomor PO', res_po.data)
+
+        res_inv = self.client.get('/invoices/export')
+        self.assertEqual(res_inv.status_code, 200)
+        self.assertEqual(res_inv.headers.get('Content-Type'), 'text/csv; charset=utf-8')
+        self.assertIn(b'Nomor Invoice', res_inv.data)
+
+    def test_dynamic_cashflow_kpis(self):
+        """Test dynamic KPI calculation for cash flow."""
+        from app.services.kpi_service import compute_dashboard_kpis
+        kpis = compute_dashboard_kpis(db.session)
+        self.assertIn('cashflow_history', kpis)
+        self.assertEqual(len(kpis['cashflow_history']), 6)
+        for item in kpis['cashflow_history']:
+            self.assertIn('month', item)
+            self.assertIn('inflow', item)
+            self.assertIn('outflow', item)
+
 if __name__ == '__main__':
     unittest.main()

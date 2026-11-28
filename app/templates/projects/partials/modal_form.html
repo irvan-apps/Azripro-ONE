@@ -23,6 +23,47 @@
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     {% if is_edit %}
         <input type="hidden" name="id" value="{{ project.id }}">
+
+        <!-- Profitability & Financial Summary Card -->
+        <div class="rounded-2xl border cozy-border p-5 sm:p-6 shadow-sm" style="background-color: var(--bg-soft);">
+            <div class="mb-3 flex items-center justify-between">
+                <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sage">
+                    <i data-lucide="trending-up" class="h-4 w-4"></i>
+                    <span>Analisis Finansial & Profitabilitas Proyek</span>
+                </div>
+                <span class="rounded-full px-2.5 py-0.5 text-[11px] font-bold {% if project.gross_margin_pct >= 25 %}bg-sage/10 text-sage{% else %}bg-amberwarm/10 text-amberwarm{% endif %}">
+                    Margin Laba {{ project.gross_margin_pct }}%
+                </span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <div class="rounded-xl border cozy-border p-3" style="background-color: var(--bg-card);">
+                    <span class="block text-[11px] cozy-text-muted">Nilai Kontrak</span>
+                    <span class="tabular-nums font-bold text-sm sm:text-base cozy-text-main">{{ project.value|currency }}</span>
+                </div>
+                <div class="rounded-xl border cozy-border p-3" style="background-color: var(--bg-card);">
+                    <span class="block text-[11px] cozy-text-muted">Biaya PO (Vendor)</span>
+                    <span class="tabular-nums font-bold text-sm sm:text-base text-rosewarm">{{ project.total_po_cost|currency }}</span>
+                </div>
+                <div class="rounded-xl border cozy-border p-3" style="background-color: var(--bg-card);">
+                    <span class="block text-[11px] cozy-text-muted">Estimasi Laba Kotor</span>
+                    <span class="tabular-nums font-bold text-sm sm:text-base text-sage">{{ project.gross_profit|currency }}</span>
+                </div>
+                <div class="rounded-xl border cozy-border p-3" style="background-color: var(--bg-card);">
+                    <span class="block text-[11px] cozy-text-muted">Progres Penagihan</span>
+                    <div class="flex items-baseline gap-1.5">
+                        <span class="tabular-nums font-bold text-sm sm:text-base text-terracotta">{{ project.billing_progress_pct }}%</span>
+                        <span class="text-[10px] cozy-text-muted">ditagih</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs cozy-text-muted pt-2 border-t cozy-border">
+                <span>Total Invoice: <strong class="cozy-text-main tabular-nums">{{ project.total_invoiced|currency }}</strong></span>
+                <span>Invoice Lunas: <strong class="text-sage tabular-nums">{{ project.total_paid|currency }}</strong></span>
+                <span>Sisa Belum Ditagih: <strong class="text-amberwarm tabular-nums">{{ project.unbilled_value|currency }}</strong></span>
+            </div>
+        </div>
     {% endif %}
 
     <!-- Section 1: Identitas & Status -->

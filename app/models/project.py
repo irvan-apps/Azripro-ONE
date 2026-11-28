@@ -32,6 +32,42 @@ class Project(db.Model, AuditMixin):
             return max(1, (self.end_date - self.start_date).days + 1)
         return 1
 
+    @property
+    def total_invoiced(self) -> Decimal:
+        return sum((inv.grand_total or Decimal('0.00')) for inv in self.invoices)
+
+    @property
+    def total_paid(self) -> Decimal:
+        return sum((inv.grand_total or Decimal('0.00')) for inv in self.invoices if inv.status == 'Lunas')
+
+    @property
+    def total_po_cost(self) -> Decimal:
+        return sum((po.grand_total or Decimal('0.00')) for po in self.purchase_orders if po.status != 'Dibatalkan')
+
+    @property
+    def gross_profit(self) -> Decimal:
+        val = self.value or Decimal('0.00')
+        return val - self.total_po_cost
+
+    @property
+    def gross_margin_pct(self) -> float:
+        val = float(self.value or 0)
+        if val > 0:
+            return round((float(self.gross_profit) / val) * 100, 1)
+        return 0.0
+
+    @property
+    def billing_progress_pct(self) -> float:
+        val = float(self.value or 0)
+        if val > 0:
+            return min(100.0, round((float(self.total_invoiced) / val) * 100, 1))
+        return 0.0
+
+    @property
+    def unbilled_value(self) -> Decimal:
+        val = self.value or Decimal('0.00')
+        return max(Decimal('0.00'), val - self.total_invoiced)
+
     def to_dict(self):
         return {
             'id': self.id,

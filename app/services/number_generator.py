@@ -28,10 +28,9 @@ def generate_po_number(session, date_val=None) -> str:
             next_num = int(seq_part) + 1
         except (ValueError, IndexError):
             count = session.query(PurchaseOrder).count()
-            next_num = count + 40
+            next_num = count + 1
     else:
-        count = session.query(PurchaseOrder).count()
-        next_num = count + 40
+        next_num = 1
 
     return f"{prefix}{next_num:03d}"
 
@@ -39,7 +38,7 @@ def generate_inv_number(session, date_val=None) -> str:
     """
     Generate sequential Invoice number in the format:
     INV/AZP/YYYY/MM/XXX
-    Example: INV/AZP/2026/11/089
+    Example: INV/AZP/2026/11/001
     """
     if date_val is None:
         date_val = datetime.utcnow().date()
@@ -60,10 +59,9 @@ def generate_inv_number(session, date_val=None) -> str:
             next_num = int(seq_part) + 1
         except (ValueError, IndexError):
             count = session.query(Invoice).count()
-            next_num = count + 80
+            next_num = count + 1
     else:
-        count = session.query(Invoice).count()
-        next_num = count + 80
+        next_num = 1
 
     return f"{prefix}{next_num:03d}"
 

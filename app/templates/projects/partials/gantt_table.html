@@ -91,7 +91,10 @@
                                     </span>
                                 </div>
                                 <div class="tabular-nums hidden w-28 shrink-0 text-right text-xs font-semibold cozy-text-main lg:block">
-                                    {{ p.value|currency_compact }}
+                                    <div>{{ p.value|currency_compact }}</div>
+                                    <span class="block text-[10px] font-bold {% if p.gross_margin_pct >= 25 %}text-sage{% else %}text-amberwarm{% endif %}">
+                                        Margin {{ p.gross_margin_pct }}%
+                                    </span>
                                 </div>
                                 <div class="tabular-nums w-14 shrink-0 text-right text-xs font-bold" style="color: {{ status_color }};">
                                     {{ p.progress }}%

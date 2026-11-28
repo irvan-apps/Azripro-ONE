@@ -152,6 +152,46 @@ def preview(inv_id):
         return render_template('invoices/partials/preview_modal.html', doc=inv, type='invoice')
     return render_template('invoices/preview.html', doc=inv, type='invoice')
 
+@invoices_bp.route('/export')
+@login_required
+def export_csv():
+    import io
+    import csv
+
+    status_filter = request.args.get('status', 'Semua')
+    query = Invoice.query.join(Project, Invoice.project_id == Project.id)
+    if status_filter and status_filter != 'Semua':
+        query = query.filter(Invoice.status == status_filter)
+
+    invoices = query.order_by(Invoice.issue_date.desc()).all()
+
+    output = io.StringIO()
+    writer = csv.writer(output, delimiter=';')
+    writer.writerow([
+        'Nomor Invoice', 'Tanggal Terbit', 'Jatuh Tempo', 'Klien', 'Alamat Klien', 
+        'Proyek Terkait', 'Status', 'Subtotal (IDR)', 'PPN 11% (IDR)', 'Grand Total (IDR)', 'Catatan'
+    ])
+    for inv in invoices:
+        writer.writerow([
+            inv.inv_number,
+            inv.issue_date.isoformat() if inv.issue_date else '',
+            inv.due_date.isoformat() if inv.due_date else '',
+            inv.client,
+            inv.client_address or '',
+            inv.project.name if inv.project else '',
+            inv.status,
+            f"{inv.subtotal:.2f}",
+            f"{inv.ppn:.2f}",
+            f"{inv.grand_total:.2f}",
+            inv.notes or ''
+        ])
+
+    csv_bytes = ('\ufeff' + output.getvalue()).encode('utf-8')
+    response = make_response(csv_bytes)
+    response.headers['Content-Type'] = 'text/csv; charset=utf-8'
+    response.headers['Content-Disposition'] = f'attachment; filename="Rekap_Invoice_{datetime.now().strftime("%Y%m%d_%H%M")}.csv"'
+    return response
+
 @invoices_bp.route('/<int:inv_id>/pdf')
 @login_required
 def download_pdf(inv_id):

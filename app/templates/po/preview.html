@@ -9,7 +9,10 @@
         <a href="{{ url_for('po.index') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold cozy-text-muted hover:text-terracotta">
             <i data-lucide="arrow-left" class="h-4 w-4"></i> Kembali ke Daftar PO
         </a>
-        <div class="flex items-center gap-2.5">
+        <div class="flex flex-wrap items-center gap-2.5">
+            <a href="{{ url_for('po.surat_jalan', po_id=doc.id) }}" class="inline-flex items-center gap-1.5 rounded-2xl bg-sage px-4 py-2.5 text-xs font-semibold text-white hover:opacity-90 shadow-sm">
+                <i data-lucide="package-check" class="h-4 w-4"></i> Surat Jalan / BAST
+            </a>
             <a href="{{ url_for('po.download_pdf', po_id=doc.id) }}" target="_blank" class="inline-flex items-center gap-1.5 rounded-2xl bg-terracotta px-4 py-2.5 text-xs font-semibold text-white hover:bg-terracotta-hover">
                 <i data-lucide="download" class="h-4 w-4"></i> Unduh / Cetak PDF
             </a>

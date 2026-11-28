@@ -132,6 +132,74 @@ def preview(po_id):
         return render_template('po/partials/preview_modal.html', doc=po, type='po')
     return render_template('po/preview.html', doc=po, type='po')
 
+@po_bp.route('/export')
+@login_required
+def export_csv():
+    import io
+    import csv
+
+    status_filter = request.args.get('status', 'Semua')
+    query = PurchaseOrder.query.join(Project, PurchaseOrder.project_id == Project.id)
+    if status_filter and status_filter != 'Semua':
+        query = query.filter(PurchaseOrder.status == status_filter)
+
+    pos = query.order_by(PurchaseOrder.date.desc()).all()
+
+    output = io.StringIO()
+    writer = csv.writer(output, delimiter=';')
+    writer.writerow([
+        'Nomor PO', 'Tanggal', 'Vendor', 'Alamat Vendor', 'Proyek Terkait', 
+        'Status', 'Subtotal (IDR)', 'PPN 11% (IDR)', 'Grand Total (IDR)', 'Catatan'
+    ])
+    for po in pos:
+        writer.writerow([
+            po.po_number,
+            po.date.isoformat() if po.date else '',
+            po.vendor,
+            po.vendor_address or '',
+            po.project.name if po.project else '',
+            po.status,
+            f"{po.subtotal:.2f}",
+            f"{po.ppn:.2f}",
+            f"{po.grand_total:.2f}",
+            po.notes or ''
+        ])
+
+    csv_bytes = ('\ufeff' + output.getvalue()).encode('utf-8')
+    response = make_response(csv_bytes)
+    response.headers['Content-Type'] = 'text/csv; charset=utf-8'
+    response.headers['Content-Disposition'] = f'attachment; filename="Rekap_PO_{datetime.now().strftime("%Y%m%d_%H%M")}.csv"'
+    return response
+
+@po_bp.route('/<int:po_id>/surat-jalan')
+@login_required
+def surat_jalan(po_id):
+    po = db.session.get(PurchaseOrder, po_id)
+    if not po:
+        flash('Purchase Order tidak ditemukan.', 'rose')
+        return redirect(url_for('po.index'))
+    return render_template('po/surat_jalan.html', doc=po)
+
+@po_bp.route('/<int:po_id>/surat-jalan/pdf')
+@login_required
+def surat_jalan_pdf(po_id):
+    po = db.session.get(PurchaseOrder, po_id)
+    if not po:
+        flash('Purchase Order tidak ditemukan.', 'rose')
+        return redirect(url_for('po.index'))
+
+    rendered_html = render_template('pdf/surat_jalan_pdf.html', doc=po)
+    pdf_bytes = generate_pdf_from_html(rendered_html)
+
+    if pdf_bytes:
+        response = make_response(pdf_bytes)
+        response.headers['Content-Type'] = 'application/pdf'
+        filename = f"Surat_Jalan_{po.po_number.replace('/', '_')}.pdf"
+        response.headers['Content-Disposition'] = f'inline; filename="{filename}"'
+        return response
+    else:
+        return render_template('po/surat_jalan.html', doc=po, auto_print=True)
+
 @po_bp.route('/<int:po_id>/pdf')
 @login_required
 def download_pdf(po_id):

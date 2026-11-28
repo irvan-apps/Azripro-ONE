@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Surat Jalan & BAST — {{ doc.po_number }}</title>
+    <style>
+        @page { size: A4 portrait; margin: 15mm; }
+        body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 10.5pt; color: #2C221E; margin: 0; line-height: 1.4; }
+        .header { border-bottom: 2px solid #2C221E; padding-bottom: 12px; margin-bottom: 18px; }
+        .company-name { font-size: 17pt; font-weight: bold; color: #2C221E; }
+        .doc-title { font-size: 17pt; font-weight: bold; color: #5B7C67; text-align: right; }
+        .info-card { background-color: #F7F3EC; padding: 10px 14px; border-radius: 6px; margin-bottom: 15px; }
+        .table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        .table th { background-color: #2C221E; color: #FFF; padding: 8px 10px; font-size: 9pt; text-align: left; }
+        .table td { border-bottom: 1px solid #E6DDD0; padding: 8px 10px; font-size: 9.5pt; }
+        .signatures { margin-top: 35px; width: 100%; }
+        .sig-box { width: 32%; text-align: center; vertical-align: top; font-size: 9pt; }
+        .sig-space { height: 60px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <table style="width: 100%;">
+            <tr>
+                <td style="vertical-align: top;">
+                    <div class="company-name">{{ company.brand }}</div>
+                    <div style="font-size: 9pt; color: #7A6B63;">{{ company.legal_name }}</div>
+                    <div style="font-size: 8.5pt; color: #7A6B63; margin-top: 4px;">
+                        {{ company.address }}<br>
+                        Telp: {{ company.phone }} | Email: {{ company.email }}
+                    </div>
+                </td>
+                <td style="vertical-align: top; text-align: right;">
+                    <div class="doc-title">SURAT JALAN & BAST</div>
+                    <div style="font-size: 10.5pt; font-weight: bold; color: #2C221E;">Ref PO: {{ doc.po_number }}</div>
+                    <div style="font-size: 8.5pt; color: #7A6B63; margin-top: 4px;">Tanggal Cetak: {{ doc.date|date_id }}</div>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="info-card">
+        <table style="width: 100%;">
+            <tr>
+                <td style="width: 50%; vertical-align: top;">
+                    <strong style="font-size: 8.5pt; color: #7A6B63; text-transform: uppercase;">Penyedia Barang / Vendor:</strong><br>
+                    <strong style="font-size: 11pt; color: #2C221E;">{{ doc.vendor }}</strong><br>
+                    <span style="font-size: 9pt; color: #7A6B63;">{{ doc.vendor_address or 'Indonesia' }}</span>
+                </td>
+                <td style="width: 50%; vertical-align: top;">
+                    <strong style="font-size: 8.5pt; color: #7A6B63; text-transform: uppercase;">Alokasi Proyek & Lokasi Penerimaan:</strong><br>
+                    <strong style="font-size: 11pt; color: #2C221E;">{{ doc.project.name if doc.project else '-' }}</strong><br>
+                    <span style="font-size: 9pt; color: #7A6B63;">Kode: {{ doc.project.code if doc.project else '-' }} &bull; Klien: {{ doc.project.client if doc.project else '-' }}</span>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <p style="font-size: 9.5pt; color: #2C221E; margin-bottom: 8px;">
+        Dengan ini dinyatakan bahwa barang/peralatan pengadaan berikut telah dikirim dan diterima dalam kondisi baik, lengkap, dan sesuai dengan spesifikasi teknis pesanan:
+    </p>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th style="width: 30px; text-align: center;">No</th>
+                <th>Deskripsi Barang / Sparepart / Jasa</th>
+                <th style="width: 80px; text-align: center;">Jumlah (Qty)</th>
+                <th style="width: 140px; text-align: center;">Kondisi Fisik</th>
+                <th style="width: 140px; text-align: left;">Keterangan Cek</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in doc.items %}
+                <tr>
+                    <td style="text-align: center; color: #7A6B63;">{{ loop.index }}</td>
+                    <td><strong>{{ item.name }}</strong></td>
+                    <td style="text-align: center; font-weight: bold;">{{ item.qty }} Unit</td>
+                    <td style="text-align: center; color: #5B7C67; font-weight: bold;">[ &check; ] Baik & Lengkap</td>
+                    <td style="color: #7A6B63; font-size: 8.5pt;">Sesuai Standar PO</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% if doc.notes %}
+        <div style="margin-top: 15px; font-size: 9pt; background-color: #F7F3EC; padding: 8px 12px; border-radius: 4px;">
+            <strong>Catatan Pengiriman:</strong> {{ doc.notes }}
+        </div>
+    {% endif %}
+
+    <!-- 3 Tanda Tangan Resmi -->
+    <table class="signatures">
+        <tr>
+            <td class="sig-box">
+                Yang Menyerahkan,<br>
+                <strong>(Vendor / Ekspedisi)</strong>
+                <div class="sig-space"></div>
+                _________________________<br>
+                <span style="color: #7A6B63; font-size: 8pt;">Nama & Tanda Tangan</span>
+            </td>
+            <td class="sig-box">
+                Penerima Lapangan,<br>
+                <strong>(Teknisi / Gudang {{ company.brand }})</strong>
+                <div class="sig-space"></div>
+                _________________________<br>
+                <span style="color: #7A6B63; font-size: 8pt;">Nama & Tanda Tangan</span>
+            </td>
+            <td class="sig-box">
+                Mengetahui,<br>
+                <strong>(Project Manager)</strong>
+                <div class="sig-space"></div>
+                _________________________<br>
+                <span style="color: #7A6B63; font-size: 8pt;">Nama & Tanda Tangan</span>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

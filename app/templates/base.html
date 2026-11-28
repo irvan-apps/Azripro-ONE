@@ -428,8 +428,8 @@
     </div>
 
     <!-- Dynamic Modal Root -->
-    <div id="modal-root" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-[#1C1715]/55 p-4 backdrop-blur-[3px]" onclick="if(event.target === this) closeModal()">
-        <div id="modal-panel" class="relative max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-[18px] border cozy-border" style="background-color: var(--bg-card); box-shadow: var(--shadow-modal);">
+    <div id="modal-root" class="no-print fixed inset-0 z-50 hidden items-center justify-center overflow-y-auto bg-black/60 p-3 sm:p-6 md:p-8 backdrop-blur-[3px] transition-all" onclick="if(event.target === this) closeModal()">
+        <div id="modal-panel" class="relative my-auto w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-3xl border cozy-border shadow-2xl transition-all" style="background-color: var(--bg-card); box-shadow: var(--shadow-modal);">
             <!-- Loaded via HTMX -->
         </div>
     </div>

@@ -1,17 +1,29 @@
-<div class="flex items-center justify-between border-b cozy-border px-6 py-5">
-    <div>
-        <h3 class="font-serif text-xl font-semibold cozy-text-main">Buat Purchase Order (PO) Baru</h3>
-        <p class="text-xs cozy-text-muted">Tambahkan baris item pengadaan dengan kalkulasi PPN 11% otomatis</p>
+<!-- Modal Header -->
+<div class="sticky top-0 z-20 flex items-center justify-between border-b cozy-border px-6 py-5 sm:px-8 sm:py-6" style="background-color: var(--bg-card);">
+    <div class="flex items-center gap-3.5">
+        <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-terracotta/10 text-terracotta">
+            <i data-lucide="shopping-bag" class="h-6 w-6"></i>
+        </div>
+        <div>
+            <div class="flex items-center gap-2.5">
+                <h3 class="font-serif text-xl sm:text-2xl font-semibold cozy-text-main">Buat Purchase Order (PO) Baru</h3>
+                <span class="rounded-full bg-terracotta/10 px-2.5 py-0.5 text-[11px] font-bold text-terracotta">Pengadaan</span>
+            </div>
+            <p class="text-xs sm:text-sm cozy-text-muted mt-0.5">Tambahkan pemesanan barang/sparepart dengan kalkulasi PPN 11% otomatis</p>
+        </div>
     </div>
-    <button onclick="closeModal()" class="rounded-xl p-2 cozy-text-muted hover:opacity-80"><i data-lucide="x" class="h-5 w-5"></i></button>
+    <button type="button" onclick="closeModal()" class="rounded-full p-2.5 cozy-text-muted hover:bg-[var(--bg-hover)] hover:text-terracotta transition" title="Tutup">
+        <i data-lucide="x" class="h-5 w-5"></i>
+    </button>
 </div>
 
-<form method="POST" action="{{ url_for('po.create') }}" class="space-y-5 p-6"
+<form method="POST" action="{{ url_for('po.create') }}" class="p-6 sm:p-8 space-y-6"
       x-data="{
           includePpn: true,
           items: [{ name: '', qty: 1, price: 0 }],
           addItem() {
               this.items.push({ name: '', qty: 1, price: 0 });
+              this.$nextTick(() => { if (window.lucide) window.lucide.createIcons(); });
           },
           removeItem(index) {
               if (this.items.length > 1) {
@@ -33,98 +45,157 @@
       }">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div>
-            <label class="mb-1.5 block text-xs font-semibold cozy-text-main">Nomor PO</label>
-            <input required name="po_number" value="{{ next_po_number }}" class="cozy-input w-full rounded-2xl px-3.5 py-2.5 text-sm">
+    <!-- Section 1: Informasi Dasar PO -->
+    <div class="rounded-2xl border cozy-border p-5 sm:p-6" style="background-color: var(--bg-soft);">
+        <div class="mb-4 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-terracotta">
+            <i data-lucide="file-text" class="h-4 w-4"></i>
+            <span>Informasi Dokumen PO</span>
         </div>
-        <div>
-            <label class="mb-1.5 block text-xs font-semibold cozy-text-main">Tanggal PO</label>
-            <input required type="date" name="date" value="{{ today_iso }}" class="cozy-input w-full rounded-2xl px-3.5 py-2.5 text-sm">
-        </div>
-        <div>
-            <label class="mb-1.5 block text-xs font-semibold cozy-text-main">Status</label>
-            <select name="status" class="cozy-input w-full rounded-2xl px-3.5 py-2.5 text-sm">
-                <option value="Draft">Draft</option>
-                <option value="Dikirim">Dikirim</option>
-                <option value="Disetujui" selected>Disetujui</option>
-                <option value="Selesai">Selesai</option>
-            </select>
-        </div>
-    </div>
-
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div>
-            <label class="mb-1.5 block text-xs font-semibold cozy-text-main">Nama Vendor / Supplier</label>
-            <input required name="vendor" placeholder="Contoh: PT Distribusi Sekuriti Nusantara" class="cozy-input w-full rounded-2xl px-3.5 py-2.5 text-sm">
-        </div>
-        <div>
-            <label class="mb-1.5 block text-xs font-semibold cozy-text-main">Proyek Terkait</label>
-            <select required name="project_id" class="cozy-input w-full rounded-2xl px-3.5 py-2.5 text-sm">
-                {% for p in projects %}
-                    <option value="{{ p.id }}">{{ p.code }} — {{ p.name }}</option>
-                {% endfor %}
-            </select>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div>
+                <label class="mb-1.5 block text-xs font-semibold cozy-text-main">Nomor PO <span class="text-terracotta">*</span></label>
+                <input required name="po_number" value="{{ next_po_number }}" class="cozy-input tabular-nums w-full rounded-xl px-4 py-2.5 text-sm font-semibold tracking-wide shadow-sm">
+            </div>
+            <div>
+                <label class="mb-1.5 block text-xs font-semibold cozy-text-main">Tanggal PO <span class="text-terracotta">*</span></label>
+                <input required type="date" name="date" value="{{ today_iso }}" class="cozy-input w-full rounded-xl px-4 py-2.5 text-sm shadow-sm">
+            </div>
+            <div>
+                <label class="mb-1.5 block text-xs font-semibold cozy-text-main">Status PO</label>
+                <select name="status" class="cozy-input w-full rounded-xl px-4 py-2.5 text-sm shadow-sm">
+                    <option value="Draft">Draft</option>
+                    <option value="Dikirim">Dikirim ke Vendor</option>
+                    <option value="Disetujui" selected>Disetujui</option>
+                    <option value="Selesai">Selesai (Barang Diterima)</option>
+                </select>
+            </div>
         </div>
     </div>
 
-    <div>
-        <label class="mb-1.5 block text-xs font-semibold cozy-text-main">Alamat Vendor</label>
-        <input name="vendor_address" placeholder="Harco Mangga Dua Blok B No. 18, Jakarta Pusat" class="cozy-input w-full rounded-2xl px-3.5 py-2.5 text-sm">
+    <!-- Section 2: Vendor & Proyek Terkait -->
+    <div class="rounded-2xl border cozy-border p-5 sm:p-6" style="background-color: var(--bg-soft);">
+        <div class="mb-4 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-terracotta">
+            <i data-lucide="truck" class="h-4 w-4"></i>
+            <span>Supplier / Vendor & Alokasi Proyek</span>
+        </div>
+        <div class="space-y-4">
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                    <label class="mb-1.5 block text-xs font-semibold cozy-text-main">Nama Vendor / Supplier <span class="text-terracotta">*</span></label>
+                    <input required name="vendor" placeholder="Contoh: PT Distribusi Elektronik Utama" class="cozy-input w-full rounded-xl px-4 py-2.5 text-sm shadow-sm">
+                </div>
+                <div>
+                    <label class="mb-1.5 block text-xs font-semibold cozy-text-main">Alokasi ke Proyek <span class="text-terracotta">*</span></label>
+                    <select required name="project_id" class="cozy-input w-full rounded-xl px-4 py-2.5 text-sm shadow-sm">
+                        {% for p in projects %}
+                            <option value="{{ p.id }}">{{ p.code }} — {{ p.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div>
+                <label class="mb-1.5 block text-xs font-semibold cozy-text-main">Alamat Vendor / Gudang Pengambilan</label>
+                <input name="vendor_address" placeholder="Contoh: Harco Mangga Dua Blok B No. 18, Jakarta Pusat" class="cozy-input w-full rounded-xl px-4 py-2.5 text-sm shadow-sm">
+            </div>
+        </div>
     </div>
 
-    <!-- Dynamic Line Items Container -->
-    <div class="rounded-2xl border cozy-border p-4 cozy-soft">
-        <div class="mb-3 flex items-center justify-between">
-            <span class="text-xs font-bold uppercase tracking-wider cozy-text-muted">Rincian Item Pengadaan</span>
-            <button type="button" @click="addItem()" class="cozy-input inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-semibold text-terracotta hover:border-terracotta">
+    <!-- Section 3: Rincian Item Pengadaan -->
+    <div class="rounded-2xl border cozy-border p-5 sm:p-6" style="background-color: var(--bg-soft);">
+        <div class="mb-4 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-terracotta">
+                    <i data-lucide="box" class="h-4 w-4"></i>
+                    <span>Rincian Item Pengadaan</span>
+                </div>
+                <span class="rounded-full bg-[var(--bg-card)] px-2.5 py-0.5 text-[11px] font-bold cozy-text-muted border cozy-border" x-text="items.length + ' Baris'"></span>
+            </div>
+            <button type="button" @click="addItem()" class="inline-flex items-center gap-1.5 rounded-xl border border-terracotta/40 bg-terracotta/10 px-3.5 py-1.5 text-xs font-bold text-terracotta transition hover:bg-terracotta hover:text-white shadow-sm">
                 <i data-lucide="plus" class="h-3.5 w-3.5"></i> Tambah Baris
             </button>
         </div>
 
-        <div class="space-y-2.5">
+        <!-- Table Header (Desktop) -->
+        <div class="hidden sm:grid grid-cols-12 gap-3 px-3 pb-2 text-[11px] font-bold uppercase tracking-wider cozy-text-muted">
+            <div class="col-span-5">Deskripsi Barang / Sparepart / Jasa</div>
+            <div class="col-span-2 text-center">Kuantitas</div>
+            <div class="col-span-2 text-right">Harga Satuan</div>
+            <div class="col-span-2 text-right">Jumlah Total</div>
+            <div class="col-span-1 text-center">Aksi</div>
+        </div>
+
+        <!-- Dynamic Rows -->
+        <div class="space-y-3">
             <template x-for="(item, index) in items" :key="index">
-                <div class="grid grid-cols-12 items-center gap-2 rounded-2xl border cozy-border p-2.5" style="background-color: var(--bg-card);">
-                    <div class="col-span-12 sm:col-span-5">
-                        <input required type="text" name="item_name[]" x-model="item.name" placeholder="Deskripsi barang / sparepart" class="cozy-input w-full rounded-xl px-3 py-2 text-xs">
-                    </div>
-                    <div class="col-span-4 sm:col-span-2">
-                        <input required type="number" min="1" name="item_qty[]" x-model.number="item.qty" placeholder="Qty" class="cozy-input tabular-nums w-full rounded-xl px-3 py-2 text-xs">
-                    </div>
-                    <div class="col-span-6 sm:col-span-3">
-                        <input required type="number" min="0" step="1000" name="item_price[]" x-model.number="item.price" placeholder="Harga Satuan" class="cozy-input tabular-nums w-full rounded-xl px-3 py-2 text-xs">
-                    </div>
-                    <div class="col-span-2 flex items-center justify-end gap-1.5 sm:col-span-2">
-                        <span class="tabular-nums hidden truncate text-xs font-bold cozy-text-main sm:inline" x-text="formatIDR(item.qty * item.price)"></span>
-                        <button type="button" @click="removeItem(index)" class="rounded-lg p-1.5 text-rosewarm hover:bg-rosewarm-soft" title="Hapus Baris">
-                            <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
-                        </button>
+                <div class="rounded-xl border cozy-border p-3.5 sm:p-3 transition-all hover:border-terracotta/40 shadow-sm" style="background-color: var(--bg-card);">
+                    <div class="grid grid-cols-12 items-center gap-2.5 sm:gap-3">
+                        <div class="col-span-12 sm:col-span-5">
+                            <label class="sm:hidden mb-1 block text-[11px] font-semibold cozy-text-muted">Deskripsi Barang</label>
+                            <input required type="text" name="item_name[]" x-model="item.name" placeholder="Misal: IP Camera 4K atau Switch Hub 24 Port" class="cozy-input w-full rounded-xl px-3.5 py-2 text-xs sm:text-sm">
+                        </div>
+                        <div class="col-span-4 sm:col-span-2">
+                            <label class="sm:hidden mb-1 block text-[11px] font-semibold cozy-text-muted">Qty</label>
+                            <input required type="number" min="1" name="item_qty[]" x-model.number="item.qty" placeholder="1" class="cozy-input tabular-nums w-full text-center rounded-xl px-2 py-2 text-xs sm:text-sm">
+                        </div>
+                        <div class="col-span-5 sm:col-span-2">
+                            <label class="sm:hidden mb-1 block text-[11px] font-semibold cozy-text-muted">Harga Satuan</label>
+                            <input required type="number" min="0" step="1000" name="item_price[]" x-model.number="item.price" placeholder="0" class="cozy-input tabular-nums w-full text-right rounded-xl px-3 py-2 text-xs sm:text-sm">
+                        </div>
+                        <div class="col-span-2 sm:col-span-2 text-right">
+                            <label class="sm:hidden mb-1 block text-[11px] font-semibold cozy-text-muted">Jumlah</label>
+                            <span class="tabular-nums block font-bold text-xs sm:text-sm cozy-text-main truncate" x-text="formatIDR(item.qty * item.price)"></span>
+                        </div>
+                        <div class="col-span-1 flex items-center justify-center">
+                            <button type="button" @click="removeItem(index)" class="rounded-lg p-1.5 text-rosewarm hover:bg-rosewarm/10 transition" title="Hapus Baris" :disabled="items.length === 1" :class="items.length === 1 ? 'opacity-25 cursor-not-allowed' : ''">
+                                <i data-lucide="trash-2" class="h-4 w-4"></i>
+                            </button>
+                        </div>
                     </div>
                 </div>
             </template>
         </div>
     </div>
 
-    <!-- PPN Toggle & Totals -->
-    <div class="flex flex-col justify-between gap-4 rounded-2xl border cozy-border p-4 sm:flex-row sm:items-center">
-        <label class="inline-flex cursor-pointer items-center gap-2.5">
-            <input type="checkbox" name="include_ppn" x-model="includePpn" class="h-4 w-4 accent-[#C86446]">
-            <span class="text-sm font-semibold cozy-text-main">Kenakan PPN 11%</span>
-        </label>
-        <div class="tabular-nums space-y-1 text-right text-sm">
-            <p class="cozy-text-muted">Subtotal: <span class="font-semibold cozy-text-main" x-text="formatIDR(subtotal)">Rp 0</span></p>
-            <p class="cozy-text-muted">PPN (11%): <span class="font-semibold cozy-text-main" x-text="formatIDR(ppn)">Rp 0</span></p>
-            <p class="text-base font-bold text-terracotta">Grand Total: <span x-text="formatIDR(grandTotal)">Rp 0</span></p>
+    <!-- Section 4: Kalkulasi PPN & Ringkasan -->
+    <div class="rounded-2xl border cozy-border p-5 sm:p-6 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-6" style="background-color: var(--bg-soft);">
+        <div class="flex items-center gap-3.5">
+            <input type="checkbox" id="po-ppn-toggle" name="include_ppn" x-model="includePpn" class="h-5 w-5 rounded-lg accent-[#C86446] cursor-pointer">
+            <label for="po-ppn-toggle" class="cursor-pointer select-none">
+                <span class="text-sm font-bold cozy-text-main flex items-center gap-2">
+                    Kenakan PPN 11% (Faktur Pajak Vendor)
+                </span>
+                <span class="block text-xs cozy-text-muted mt-0.5">Kalkulasi nilai PPN 11% secara otomatis pada pesanan</span>
+            </label>
+        </div>
+
+        <div class="rounded-xl border cozy-border p-4 min-w-[260px] space-y-2 text-right shadow-sm" style="background-color: var(--bg-card);">
+            <div class="flex justify-between text-xs cozy-text-muted">
+                <span>Subtotal:</span>
+                <span class="tabular-nums font-semibold cozy-text-main" x-text="formatIDR(subtotal)">Rp 0</span>
+            </div>
+            <div class="flex justify-between text-xs cozy-text-muted">
+                <span>PPN (11%):</span>
+                <span class="tabular-nums font-semibold cozy-text-main" x-text="formatIDR(ppn)">Rp 0</span>
+            </div>
+            <div class="border-t cozy-border pt-2 flex justify-between items-baseline">
+                <span class="text-xs font-bold uppercase tracking-wider text-terracotta">Grand Total:</span>
+                <span class="tabular-nums font-serif text-lg sm:text-xl font-bold text-terracotta" x-text="formatIDR(grandTotal)">Rp 0</span>
+            </div>
         </div>
     </div>
 
+    <!-- Section 5: Catatan / Syarat Pengiriman -->
     <div>
-        <label class="mb-1.5 block text-xs font-semibold cozy-text-main">Catatan / Syarat Pengiriman</label>
-        <input name="notes" placeholder="Garansi resmi 3 tahun, jadwal pengiriman bertahap..." class="cozy-input w-full rounded-2xl px-3.5 py-2.5 text-sm">
+        <label class="mb-1.5 block text-xs font-semibold cozy-text-main">Catatan Khusus / Syarat Pengiriman</label>
+        <input name="notes" placeholder="Contoh: Garansi resmi minimal 2 tahun, pengiriman wajib disertakan surat jalan resmi" class="cozy-input w-full rounded-xl px-4 py-2.5 text-sm shadow-sm">
     </div>
 
-    <div class="flex justify-end gap-2.5 border-t cozy-border pt-5">
-        <button type="button" onclick="closeModal()" class="cozy-input rounded-2xl px-5 py-2.5 text-sm font-semibold">Batal</button>
-        <button type="submit" class="rounded-2xl bg-terracotta px-6 py-2.5 text-sm font-semibold text-white hover:bg-terracotta-hover">Simpan PO</button>
+    <!-- Sticky Footer -->
+    <div class="sticky -bottom-6 sm:-bottom-8 -mx-6 sm:-mx-8 z-20 flex items-center justify-end gap-3 border-t cozy-border px-6 py-4 sm:px-8 sm:py-5 rounded-b-3xl shadow-lg" style="background-color: var(--bg-card);">
+        <button type="button" onclick="closeModal()" class="cozy-input rounded-xl px-5 py-2.5 text-sm font-semibold hover:bg-[var(--bg-hover)] transition">Batal</button>
+        <button type="submit" class="inline-flex items-center gap-2 rounded-xl bg-terracotta px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-terracotta-hover">
+            <i data-lucide="check" class="h-4 w-4"></i>
+            <span>Simpan Purchase Order</span>
+        </button>
     </div>
 </form>

@@ -1,61 +1,93 @@
 {% set is_edit = user is not none %}
 
-<div class="flex items-center justify-between border-b cozy-border px-6 py-5">
-    <div>
-        <span class="text-[11px] font-bold uppercase tracking-wider text-terracotta">{{ 'Edit Pengguna' if is_edit else 'Pengguna Baru' }}</span>
-        <h3 class="font-serif text-xl font-semibold cozy-text-main">{{ user.full_name if is_edit else 'Tambah Pengguna Baru' }}</h3>
+<!-- Modal Header -->
+<div class="sticky top-0 z-20 flex items-center justify-between border-b cozy-border px-6 py-5 sm:px-8 sm:py-6" style="background-color: var(--bg-card);">
+    <div class="flex items-center gap-3.5">
+        <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-terracotta/10 text-terracotta">
+            <i data-lucide="user-cog" class="h-6 w-6"></i>
+        </div>
+        <div>
+            <div class="flex items-center gap-2.5">
+                <span class="rounded-full bg-terracotta/10 px-2.5 py-0.5 text-[11px] font-bold text-terracotta">{{ 'Edit Pengguna' if is_edit else 'Pengguna Baru' }}</span>
+                <h3 class="font-serif text-xl sm:text-2xl font-semibold cozy-text-main">{{ user.full_name if is_edit else 'Tambah Pengguna Baru' }}</h3>
+            </div>
+            <p class="text-xs sm:text-sm cozy-text-muted mt-0.5">Kelola hak akses dan akun operasional sistem Azripro ONE</p>
+        </div>
     </div>
-    <button onclick="closeModal()" class="rounded-xl p-2 cozy-text-muted hover:opacity-80"><i data-lucide="x" class="h-5 w-5"></i></button>
+    <button type="button" onclick="closeModal()" class="rounded-full p-2.5 cozy-text-muted hover:bg-[var(--bg-hover)] hover:text-terracotta transition" title="Tutup">
+        <i data-lucide="x" class="h-5 w-5"></i>
+    </button>
 </div>
 
-<form method="POST" action="{{ url_for('settings.user_edit', user_id=user.id) if is_edit else url_for('settings.user_create') }}" class="space-y-4 p-6">
+<form method="POST" action="{{ url_for('settings.user_edit', user_id=user.id) if is_edit else url_for('settings.user_create') }}" class="p-6 sm:p-8 space-y-6">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-    <div>
-        <label class="mb-1.5 block text-xs font-semibold cozy-text-main">Nama Lengkap</label>
-        <input required type="text" name="full_name" value="{{ user.full_name if is_edit else '' }}" placeholder="Contoh: Rian Pratama" class="cozy-input w-full rounded-2xl px-4 py-2.5 text-sm">
-    </div>
+    <!-- Section: Profil Pengguna -->
+    <div class="rounded-2xl border cozy-border p-5 sm:p-6" style="background-color: var(--bg-soft);">
+        <div class="mb-4 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-terracotta">
+            <i data-lucide="user" class="h-4 w-4"></i>
+            <span>Identitas Akun</span>
+        </div>
+        <div class="space-y-4">
+            <div>
+                <label class="mb-1.5 block text-xs font-semibold cozy-text-main">Nama Lengkap <span class="text-terracotta">*</span></label>
+                <input required type="text" name="full_name" value="{{ user.full_name if is_edit else '' }}" placeholder="Contoh: Rian Pratama" class="cozy-input w-full rounded-xl px-4 py-2.5 text-sm shadow-sm">
+            </div>
 
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div>
-            <label class="mb-1.5 block text-xs font-semibold cozy-text-main">Username</label>
-            <input required type="text" name="username" value="{{ user.username if is_edit else '' }}" placeholder="rian" class="cozy-input w-full rounded-2xl px-4 py-2.5 text-sm">
-        </div>
-        <div>
-            <label class="mb-1.5 block text-xs font-semibold cozy-text-main">Email</label>
-            <input required type="email" name="email" value="{{ user.email if is_edit else '' }}" placeholder="rian@azripro-one.co.id" class="cozy-input w-full rounded-2xl px-4 py-2.5 text-sm">
-        </div>
-    </div>
-
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div>
-            <label class="mb-1.5 block text-xs font-semibold cozy-text-main">Peran (Role)</label>
-            <select name="role" class="cozy-input w-full rounded-2xl px-4 py-2.5 text-sm">
-                <option value="Admin" {% if is_edit and user.role == 'Admin' %}selected{% endif %}>Admin (Akses Penuh)</option>
-                <option value="Staff" {% if is_edit and user.role == 'Staff' %}selected{% elif not is_edit %}selected{% endif %}>Staff (Operasional)</option>
-            </select>
-        </div>
-        <div>
-            <label class="mb-1.5 block text-xs font-semibold cozy-text-main">
-                {{ 'Kata Sandi Baru (Kosongkan jika tidak diubah)' if is_edit else 'Kata Sandi' }}
-            </label>
-            <input {% if not is_edit %}required{% endif %} type="password" name="password" placeholder="Minimal 6 karakter" class="cozy-input w-full rounded-2xl px-4 py-2.5 text-sm">
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                    <label class="mb-1.5 block text-xs font-semibold cozy-text-main">Username Login <span class="text-terracotta">*</span></label>
+                    <input required type="text" name="username" value="{{ user.username if is_edit else '' }}" placeholder="rian" class="cozy-input w-full rounded-xl px-4 py-2.5 text-sm shadow-sm">
+                </div>
+                <div>
+                    <label class="mb-1.5 block text-xs font-semibold cozy-text-main">Alamat Email <span class="text-terracotta">*</span></label>
+                    <input required type="email" name="email" value="{{ user.email if is_edit else '' }}" placeholder="rian@azripro-one.co.id" class="cozy-input w-full rounded-xl px-4 py-2.5 text-sm shadow-sm">
+                </div>
+            </div>
         </div>
     </div>
 
-    {% if is_edit %}
-        <div class="rounded-2xl border cozy-border p-4 cozy-soft">
-            <label class="inline-flex cursor-pointer items-center gap-2.5">
-                <input type="checkbox" name="is_active" {% if user.is_active %}checked{% endif %} class="h-4 w-4 accent-[#C86446]">
-                <span class="text-sm font-semibold cozy-text-main">Akun Aktif (Dapat Masuk ke Sistem)</span>
-            </label>
+    <!-- Section: Peran & Keamanan -->
+    <div class="rounded-2xl border cozy-border p-5 sm:p-6" style="background-color: var(--bg-soft);">
+        <div class="mb-4 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-terracotta">
+            <i data-lucide="shield-check" class="h-4 w-4"></i>
+            <span>Hak Akses & Keamanan</span>
         </div>
-    {% endif %}
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+                <label class="mb-1.5 block text-xs font-semibold cozy-text-main">Peran (Role) Akses</label>
+                <select name="role" class="cozy-input w-full rounded-xl px-4 py-2.5 text-sm shadow-sm">
+                    <option value="Admin" {% if is_edit and user.role == 'Admin' %}selected{% endif %}>Admin (Akses Penuh Seluruh Modul)</option>
+                    <option value="Staff" {% if is_edit and user.role == 'Staff' %}selected{% elif not is_edit %}selected{% endif %}>Staff (Operasional)</option>
+                </select>
+            </div>
+            <div>
+                <label class="mb-1.5 block text-xs font-semibold cozy-text-main">
+                    {{ 'Kata Sandi Baru (Kosongkan bila tetap)' if is_edit else 'Kata Sandi Awal' }} {% if not is_edit %}<span class="text-terracotta">*</span>{% endif %}
+                </label>
+                <input {% if not is_edit %}required{% endif %} type="password" name="password" placeholder="Minimal 6 karakter" class="cozy-input w-full rounded-xl px-4 py-2.5 text-sm shadow-sm">
+            </div>
+        </div>
 
-    <div class="flex justify-end gap-2.5 border-t cozy-border pt-5">
-        <button type="button" onclick="closeModal()" class="cozy-input rounded-2xl px-5 py-2.5 text-sm font-semibold">Batal</button>
-        <button type="submit" class="rounded-2xl bg-terracotta px-6 py-2.5 text-sm font-semibold text-white hover:bg-terracotta-hover">
-            {{ 'Simpan Perubahan' if is_edit else 'Tambahkan Pengguna' }}
+        {% if is_edit %}
+            <div class="mt-4 pt-4 border-t cozy-border">
+                <label class="inline-flex cursor-pointer items-center gap-3">
+                    <input type="checkbox" name="is_active" {% if user.is_active %}checked{% endif %} class="h-5 w-5 rounded accent-[#C86446]">
+                    <div>
+                        <span class="text-sm font-semibold cozy-text-main block">Status Akun Aktif</span>
+                        <span class="text-xs cozy-text-muted">Izinkan pengguna ini login dan beroperasi di sistem</span>
+                    </div>
+                </label>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Sticky Footer -->
+    <div class="sticky -bottom-6 sm:-bottom-8 -mx-6 sm:-mx-8 z-20 flex items-center justify-end gap-3 border-t cozy-border px-6 py-4 sm:px-8 sm:py-5 rounded-b-3xl shadow-lg" style="background-color: var(--bg-card);">
+        <button type="button" onclick="closeModal()" class="cozy-input rounded-xl px-5 py-2.5 text-sm font-semibold hover:bg-[var(--bg-hover)] transition">Batal</button>
+        <button type="submit" class="inline-flex items-center gap-2 rounded-xl bg-terracotta px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-terracotta-hover">
+            <i data-lucide="check" class="h-4 w-4"></i>
+            <span>{{ 'Simpan Perubahan' if is_edit else 'Tambahkan Pengguna' }}</span>
         </button>
     </div>
 </form>

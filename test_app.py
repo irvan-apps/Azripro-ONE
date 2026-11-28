@@ -14,6 +14,18 @@ class AzriproFinTestCase(unittest.TestCase):
         self.ctx.push()
         self.client = self.app.test_client()
 
+        # Ensure database tables and completed setup for standard test cases
+        db.create_all()
+        from app.models.company_setting import CompanySetting
+        from app.models.user import User
+        comp = CompanySetting.query.first()
+        if not comp:
+            comp = CompanySetting(is_setup_completed=True)
+            db.session.add(comp)
+        else:
+            comp.is_setup_completed = True
+        db.session.commit()
+
     def tearDown(self):
         self.ctx.pop()
 
@@ -196,6 +208,55 @@ class AzriproFinTestCase(unittest.TestCase):
         # Cleanup
         db.session.delete(created_user)
         db.session.commit()
+
+    def test_first_run_setup_wizard_sample_and_blank(self):
+        """Test the first-run installation wizard with both Sample and Blank options."""
+        from app.models.company_setting import CompanySetting
+        from app.models.project import Project
+
+        comp = CompanySetting.query.first()
+        comp.is_setup_completed = False
+        db.session.commit()
+
+        # When setup is not completed, visiting /dashboard redirects to /setup
+        res = self.client.get('/dashboard')
+        self.assertEqual(res.status_code, 302)
+        self.assertIn('/setup', res.headers.get('Location', ''))
+
+        # GET /setup renders setup page
+        res = self.client.get('/setup/')
+        self.assertEqual(res.status_code, 200)
+        self.assertIn(b'Langkah 1: Pilih Mode Data Awal', res.data)
+        self.assertIn(b'Pakai Data Sample', res.data)
+        self.assertIn(b'Mulai Bersih (Blank)', res.data)
+
+        # 1. Complete with 'blank' mode
+        res = self.client.post('/setup/complete', data={
+            'data_mode': 'blank',
+            'brand': 'Studio Arsitek Mandiri',
+            'legal_name': 'PT Studio Arsitek Mandiri',
+            'admin_name': 'Admin Studio',
+            'admin_username': 'admin',
+            'admin_password': 'admin123'
+        }, follow_redirects=True)
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(Project.query.count(), 0) # Blank mode: 0 projects!
+        self.assertIn(b'Studio Arsitek Mandiri', res.data)
+
+        # 2. Test switching to 'sample' data via settings
+        res = self.client.post('/settings/data/load-sample', follow_redirects=True)
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(Project.query.count(), 6) # Sample mode: 6 projects loaded!
+
+        # 3. Test clearing back to blank via settings
+        res = self.client.post('/settings/data/clear-all', follow_redirects=True)
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(Project.query.count(), 0) # Blank again!
+
+        # Restore sample data for subsequent operations
+        res = self.client.post('/settings/data/load-sample', follow_redirects=True)
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(Project.query.count(), 6)
 
 if __name__ == '__main__':
     unittest.main()

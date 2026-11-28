@@ -20,6 +20,9 @@ class CompanySetting(db.Model):
     signer_name = db.Column(db.String(128), default='Azri Pratama', nullable=True)
     signer_title = db.Column(db.String(128), default='Finance & Project Director', nullable=True)
     
+    # First install onboarding status
+    is_setup_completed = db.Column(db.Boolean, default=False, nullable=False)
+    
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
 
     def to_dict(self):
@@ -36,6 +39,7 @@ class CompanySetting(db.Model):
             'bank_holder': self.bank_holder,
             'signer_name': self.signer_name,
             'signer_title': self.signer_title,
+            'is_setup_completed': self.is_setup_completed,
         }
 
     def __repr__(self):

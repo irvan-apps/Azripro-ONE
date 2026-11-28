@@ -4,6 +4,7 @@ from app.extensions import db
 from app.models.user import User
 from app.models.company_setting import CompanySetting
 from app.services.company_service import get_company_settings, update_company_settings
+from app.services.sample_data_service import populate_sample_data, clear_all_transaction_data
 
 settings_bp = Blueprint('settings', __name__, url_prefix='/settings')
 
@@ -35,7 +36,23 @@ def company():
         flash('Pengaturan perusahaan berhasil disimpan dan diperbarui!', 'sage')
         return redirect(url_for('settings.company'))
 
-    return render_template('settings/company.html', company=company_setting)
+    from app.models.project import Project
+    projects_count = Project.query.count()
+    return render_template('settings/company.html', company=company_setting, projects_count=projects_count)
+
+@settings_bp.route('/data/load-sample', methods=['POST'])
+@login_required
+def load_sample():
+    populate_sample_data(current_user.id)
+    flash('Data Sampel demo (6 Proyek, PO, dan Invoice) berhasil dimuat ke sistem!', 'sage')
+    return redirect(url_for('settings.company'))
+
+@settings_bp.route('/data/clear-all', methods=['POST'])
+@login_required
+def clear_data():
+    clear_all_transaction_data()
+    flash('Seluruh data transaksi telah dibersihkan. Sistem kini berada dalam mode Blank.', 'terracotta')
+    return redirect(url_for('settings.company'))
 
 
 # ==========================================

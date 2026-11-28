@@ -130,5 +130,61 @@
             </div>
         </form>
     </div>
+
+    <!-- Data Management Card: Sample Data vs Blank -->
+    <div class="cozy-card overflow-hidden rounded-[20px] p-6 sm:p-8">
+        <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center border-b cozy-border pb-5">
+            <div>
+                <h2 class="font-serif text-lg font-semibold cozy-text-main">Pengelolaan Data Transaksi</h2>
+                <p class="text-xs cozy-text-muted">Ganti isi data aplikasi sewaktu-waktu: muat data sampel demo untuk presentasi atau bersihkan ke mode Blank.</p>
+            </div>
+            <div class="inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold cozy-soft cozy-text-main">
+                <i data-lucide="database" class="h-3.5 w-3.5 text-terracotta"></i>
+                <span>Status: <strong>{{ projects_count }} proyek</strong> tersimpan</span>
+            </div>
+        </div>
+
+        <div class="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <!-- Load Sample Data Box -->
+            <div class="flex flex-col justify-between rounded-2xl border cozy-border p-5 cozy-soft">
+                <div>
+                    <div class="flex items-center gap-2 text-sm font-bold text-terracotta">
+                        <i data-lucide="sparkles" class="h-4 w-4"></i>
+                        <span>Muat Data Sampel Demo</span>
+                    </div>
+                    <p class="mt-2 text-xs leading-relaxed cozy-text-muted">
+                        Isi ulang sistem dengan 6 proyek realistis, PO vendor, dan invoice termin Indonesia untuk uji coba atau demonstrasi fitur.
+                    </p>
+                </div>
+                <form method="POST" action="{{ url_for('settings.load_sample') }}" class="mt-5" onsubmit="return confirm('Muat ulang data sampel demo? Data transaksi saat ini akan digantikan.');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-terracotta px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-terracotta-hover shadow-xs">
+                        <i data-lucide="download-cloud" class="h-4 w-4"></i>
+                        Isi Data Sampel
+                    </button>
+                </form>
+            </div>
+
+            <!-- Clear to Blank Box -->
+            <div class="flex flex-col justify-between rounded-2xl border cozy-border p-5">
+                <div>
+                    <div class="flex items-center gap-2 text-sm font-bold text-rosewarm">
+                        <i data-lucide="trash-2" class="h-4 w-4"></i>
+                        <span>Kosongkan Data (Mode Blank)</span>
+                    </div>
+                    <p class="mt-2 text-xs leading-relaxed cozy-text-muted">
+                        Hapus semua proyek, purchase order, dan invoice. Akun pengguna dan pengaturan perusahaan tetap tersimpan.
+                    </p>
+                </div>
+                <form method="POST" action="{{ url_for('settings.clear_data') }}" class="mt-5" onsubmit="return confirm('PERINGATAN: Apakah Anda yakin ingin mengosongkan semua data proyek, PO, dan invoice? Tindakan ini tidak dapat dibatalkan.');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-rosewarm/30 bg-rosewarm-soft px-4 py-2.5 text-xs font-semibold text-rosewarm transition hover:opacity-90">
+                        <i data-lucide="trash" class="h-4 w-4"></i>
+                        Kosongkan Semua Transaksi
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
 </div>
 {% endblock %}

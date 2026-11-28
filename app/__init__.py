@@ -83,6 +83,7 @@ def create_app(config_class=Config):
     from app.routes.po import po_bp
     from app.routes.invoices import invoices_bp
     from app.routes.settings import settings_bp
+    from app.routes.setup import setup_bp
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(dashboard_bp)
@@ -90,5 +91,22 @@ def create_app(config_class=Config):
     app.register_blueprint(po_bp, url_prefix='/po')
     app.register_blueprint(invoices_bp, url_prefix='/invoices')
     app.register_blueprint(settings_bp)
+    app.register_blueprint(setup_bp)
+
+    from flask import request, redirect, url_for
+
+    @app.before_request
+    def check_initial_setup():
+        # Allow static files and setup endpoints freely
+        if request.path.startswith('/static') or request.path.startswith('/setup'):
+            return
+
+        try:
+            from app.services.company_service import get_company_settings
+            company = get_company_settings()
+            if not company.is_setup_completed:
+                return redirect(url_for('setup.index'))
+        except Exception:
+            pass
 
     return app
